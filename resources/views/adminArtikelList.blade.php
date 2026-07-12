@@ -66,7 +66,7 @@
                         data: 'id',
                         title: 'Action',
                         render: function (data, type, row) {
-                            return '<a href="{{ route('adminArticleDetail') }}' + '?id=' + data + '" class="btn btn-sm btn-success mr-1" data-placement="top" title="Edit"><i class="nav-icon fas fa-eye"></i></a>';
+                            return '<a href="{{ route('adminArticleDetail') }}' + '?id=' + data + '" class="btn btn-sm btn-success mr-1" data-bs-placement="top" title="Lihat"><i class="nav-icon fas fa-eye"></i></a>';
                         },
                         orderable: false,
                         searchable: false,

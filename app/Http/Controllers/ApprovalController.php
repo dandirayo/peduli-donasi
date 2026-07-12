@@ -8,6 +8,7 @@ use App\Models\Notification;
 use App\Models\Yayasan;
 use App\Utils\PeduliDonasiConstants;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ApprovalController extends Controller
 {
@@ -46,8 +47,6 @@ class ApprovalController extends Controller
 
     public function storeDaftarYayasan(Request $request)
     {
-//        dd($request->all());
-
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::YAYASAN_DAFTAR_GAGAL;
 
@@ -83,8 +82,8 @@ class ApprovalController extends Controller
                     ]);
                     $validatedData['user_id'] = $user->id;
                     $validatedData['status'] = 'new';
-                    $validatedData['logo'] = $request->file('logo')->store('logo');
-                    $validatedData['yayasan_documents'] = $request->file('yayasan_documents')->store('documents');
+                    $validatedData['logo'] = $request->file('logo')->store('logo', 'public');
+                    $validatedData['yayasan_documents'] = $request->file('yayasan_documents')->store('documents', 'public');
 
                     try {
                         $newApprovalYayasan = ApprovalYayasan::create($validatedData);
@@ -98,11 +97,6 @@ class ApprovalController extends Controller
                 }
             }
         }
-
-//        return [
-//            'success' => $retSuccess,
-//            'message' => $retMessage
-//        ];
 
         if($retSuccess) return redirect()->route('daftarYayasan')->withSuccess($retMessage);
         else return redirect()->route('daftarYayasan')->withError($retMessage);
@@ -159,7 +153,7 @@ class ApprovalController extends Controller
 
                     $notification = Notification::create([
                         'user_id' => $approvalYayasan->user_id,
-                        'title' => 'Registerasi Yayasan Anda Telah Disetujui',
+                        'title' => 'Registrasi Yayasan Anda Telah Disetujui',
                         'detail' => 'Yayasan anda dengan nama ' . $yayasan->name . ' telah disetujui!'
                     ]);
 
@@ -167,7 +161,12 @@ class ApprovalController extends Controller
                     $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_BERHASIL;
                 }
             } catch (\Exception $e) {
-                $retMessage = $e->getMessage();
+                Log::error('Gagal menyetujui yayasan.', [
+                    'approval_yayasan_id' => $request->id,
+                    'message' => $e->getMessage(),
+                ]);
+
+                $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_GAGAL_INSERT;
             }
         }
 

@@ -7,7 +7,7 @@
                 <div class="displayText2 d-flex justify-content-between align-items-center">
                     <span>Buat diskusi baru</span>
                     <span>
-                        <button class="btn button1" data-toggle="modal" data-target="#discussionModal">
+                        <button class="btn button1" data-bs-toggle="modal" data-bs-target="#discussionModal">
                             <i class="fa-solid fa-plus"></i>
                         </button>
                     </span>
@@ -59,7 +59,7 @@
                     <h5 class="modal-title" id="exampleModalLongTitle">Tambahkan Diskusi Baru</h5>
 
 
-                    <i class="fa-solid fa-xmark close pointer-event"  data-dismiss="modal"></i>
+                    <i class="fa-solid fa-xmark close pointer-event"  data-bs-dismiss="modal"></i>
                 </div>
                 <div class="modal-body">
                     <form class="p-3" method="post" id="formInputDiscussion" enctype="multipart/form-data">
@@ -75,7 +75,7 @@
                         </div>
 
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" form="formInputDiscussion" class="btn button1">Submit Diskusi Baru</button>
                         </div>
                     </form>

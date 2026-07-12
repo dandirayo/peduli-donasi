@@ -9,7 +9,7 @@
                         <div class="px-5">
                             <div class="centerItem  flex-column ">
                                 <div class="rounded-circle" style="height: 150px; width: 150px; background-color: grey">
-                                    <img src="{{ asset('storage/' . $user->image) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noUserimage.png') }}'" class="card-img-top rounded-circle" style="width: 100%; height: 100%; object-fit: cover">
+                                    <img src="{{ $user->image ? \Illuminate\Support\Facades\Storage::url($user->image) : asset('/storage/images/noUserimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noUserimage.png') }}'" class="card-img-top rounded-circle" style="width: 100%; height: 100%; object-fit: cover">
                                 </div>
 
                                 <div class="fw-bold py-3">
@@ -27,7 +27,7 @@
                                             {{ $user->email }}
                                         </div>
                                         <div>
-                                            {{ $user->phone ?? '-' }}
+                                                {{ $user->phone ?? '-' }}
                                         </div>
                                     </div>
                                 </div>
@@ -45,8 +45,8 @@
                         </div>
 
 
-                        <div class="centerItem button1 p-2 backgroundPrimary" data-toggle="modal" data-target="#editProfileModal" style="color:white;">
-                            <i class="fa-solid fa-pencil" style="margin-right: 10px"></i> Edit Profile
+                        <div class="centerItem button1 p-2 backgroundPrimary" data-bs-toggle="modal" data-bs-target="#editProfileModal" style="color:white;">
+                            <i class="fa-solid fa-pencil" style="margin-right: 10px"></i> Ubah Profil
                         </div>
                     </div>
                 </div>
@@ -60,7 +60,7 @@
 
                                         <div class="d-flex">
                                             <div style="border-radius: 25%; background-color: grey; height: 50px; width: 50px;">
-                                                <img src="{{ asset('storage/' . $donation->image1) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" style="width: 100%; height: 100%; object-fit: cover">
+                                                <img src="{{ $donation->image1 ? \Illuminate\Support\Facades\Storage::url($donation->image1) : asset('/storage/images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" style="width: 100%; height: 100%; object-fit: cover">
                                             </div>
 
                                             <div class="d-flex flex-column px-3">
@@ -79,8 +79,12 @@
                                         </div>
 
                                         <div>
-                                            @if($donation->status == \App\Utils\PeduliDonasiConstants::DONASI_STATUS_MENUNGGU_RESSI)
-                                                <button id="button-donasi-history-{{ $donation->id }}" class="button-history-donasi button1 btn" data-toggle="modal" data-target="#modal-input-resi"> Input Resi </button>
+                                            @if(in_array($donation->status, [
+                                                \App\Utils\PeduliDonasiConstants::DONASI_STATUS_MENUNGGU_RESSI,
+                                                \App\Utils\PeduliDonasiConstants::DONASI_STATUS_MENUNGGU_RESSI_LEGACY,
+                                                \App\Utils\PeduliDonasiConstants::DONASI_STATUS_KURIR_PENDING,
+                                            ], true))
+                                                <button id="button-donasi-history-{{ $donation->id }}" class="button-history-donasi button1 btn" data-bs-toggle="modal" data-bs-target="#modal-input-resi"> Masukkan Resi </button>
                                             @else
                                                 <div class="button1 btn" style="pointer-events: none!important;"> {{ $donation->status }} </div>
                                             @endif
@@ -103,8 +107,8 @@
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="modal-input-resiLongTitle">Submit Resi</h5>
-                    <i class="fa-solid fa-xmark close pointer-event"  data-dismiss="modal"></i>
+                    <h5 class="modal-title" id="modal-input-resiLongTitle">Masukkan Resi</h5>
+                    <i class="fa-solid fa-xmark close pointer-event"  data-bs-dismiss="modal"></i>
                 </div>
                 <div class="modal-body">
                     <form id="formInputSubmitResi" class="p-3">
@@ -119,19 +123,19 @@
 
                         <div class="form-group pt-3">
                             <label for="exampleFormControlInput1">Nomor Resi</label>
-                            <input type="text" class="form-control" id="resi_kurir" name="resi_kurir" placeholder="Input Nomor Resi">
+                            <input type="text" class="form-control" id="resi_kurir" name="resi_kurir" placeholder="Masukkan nomor resi">
                         </div>
 
                         <div class="form-group pt-3">
-                            <label for="exampleFormControlInput1">Input Kurir</label>
-                            <input type="text" class="form-control" id="nama_kurir" name="nama_kurir" placeholder="Input Kurir">
+                            <label for="exampleFormControlInput1">Nama Kurir</label>
+                            <input type="text" class="form-control" id="nama_kurir" name="nama_kurir" placeholder="Masukkan nama kurir">
                         </div>
 
                         <br>
 
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                            <button type="submit" form="formInputSubmitResi" class="btn button1">Submit Resi</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" form="formInputSubmitResi" class="btn button1">Simpan Resi</button>
                         </div>
                     </form>
                 </div>
@@ -144,10 +148,10 @@
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLongTitle">Edit Profile</h5>
+                    <h5 class="modal-title" id="exampleModalLongTitle">Ubah Profil</h5>
 
 
-                    <i class="fa-solid fa-xmark close pointer-event"  data-dismiss="modal"></i>
+                    <i class="fa-solid fa-xmark close pointer-event"  data-bs-dismiss="modal"></i>
                 </div>
                 <div class="modal-body">
                     <form class="px-3 pb-3" id="formInputEditProfile" enctype="multipart/form-data">
@@ -160,7 +164,7 @@
                                 <div class="imageContainer">
                                     <div class="addImage centerItem">
                                         <div class="overlay">
-                                            <img src="{{ asset('storage/' . $user->image) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="newImage w-100 h-100" style="object-fit: cover">
+                                            <img src="{{ $user->image ? \Illuminate\Support\Facades\Storage::url($user->image) : asset('/storage/images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="newImage w-100 h-100" style="object-fit: cover">
                                         </div>
                                         <div class="imageHover centerItem parent5">
                                             <button type="button" class="btn btn-primary editImage">
@@ -187,15 +191,15 @@
                         </div>
                         <div class="form-group pt-3">
                             <label for="exampleFormControlInput1">Nama</label>
-                            <input class="form-control" id="name" name="name" placeholder="Input Nama" value="{{ $user->name }}">
+                            <input class="form-control" id="name" name="name" placeholder="Masukkan nama" value="{{ $user->name }}">
                         </div>
                         <div class="form-group pt-3">
-                            <label for="exampleFormControlInput1">Email Address</label>
-                            <input class="form-control" id="email" name="email" type="email" placeholder="Input Email" value="{{ $user->email }}">
+                            <label for="exampleFormControlInput1">Alamat Email</label>
+                            <input class="form-control" id="email" name="email" type="email" placeholder="Masukkan email" value="{{ $user->email }}">
                         </div>
                         <div class="form-group pt-3">
-                            <label for="exampleFormControlInput1">Phone Number</label>
-                            <input class="form-control" id="phone" name="phone" placeholder="Input Nomor Telepon" value="{{ $user->phone }}">
+                            <label for="exampleFormControlInput1">Nomor Telepon</label>
+                            <input class="form-control" id="phone" name="phone" placeholder="Masukkan nomor telepon" value="{{ $user->phone }}">
                         </div>
 {{--                        <div class="form-group pt-3">--}}
 {{--                            <label for="exampleFormControlInput1">Password</label>--}}
@@ -203,8 +207,8 @@
 {{--                        </div>--}}
 
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                            <button type="submit" form="formInputEditProfile" class="btn button1">Update Profile</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" form="formInputEditProfile" class="btn button1">Simpan Profil</button>
                         </div>
                     </form>
                 </div>
@@ -264,7 +268,6 @@
                                 confirmButtonText: 'OK'
                             }).then((result) => {
                                 if(result.isConfirmed) {
-                                    // TODO handle redirect page after success
                                 }
                             });
                         }
@@ -307,7 +310,6 @@
                                 confirmButtonText: 'OK'
                             }).then((result) => {
                                 if(result.isConfirmed) {
-                                    // TODO handle redirect page after success
                                 }
                             });
                         }

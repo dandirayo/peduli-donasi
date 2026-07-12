@@ -1,147 +1,226 @@
 @extends('layouts.app')
 
+@section('title', 'Peduli Donasi - Donasi Barang untuk Dampak Nyata')
+
 @section('content')
-    {{--Banner--}}
-    <div class="overlayBackgroundDonation centerItem homeBanner" style="flex-direction: column">
-        <div class="displayText1 w-50 textWhite mb-2" style=" line-height: 120%;">Donasi Barang Online untuk Orang yang Kita Cintai.</div>
-        <div class="displayText2 w-50 textWhite mb-3">
-            Karena Anda mendapatkan lebih banyak kegembiraan karena memberikan kegembiraan kepada orang lain, Anda harus memikirkan dengan baik kebahagiaan yang dapat Anda berikan.
-        </div>
-        <a type="button" href="{{ route('yayasanList') }}" class="btn btn-light btn-lg btn-block rounded-pill paddingButton">Donasi Sekarang</a>
-    </div>
-    {{--Advantage --}}
-    <div class="pt-5 pb-5">
-        <div class="centerItem mb-4" style="flex-direction: column;">
-            <div class="displayText2" style="color: lightseagreen; font-weight: bold">
-                Apa yang diharapkan
-
-            </div>
-
-            <div class="displayText1 w-50 mb-2" style="font-size: 40px; line-height: 120%; ">
-                Inspirasi Donasi Barang
-                <br>
-                di Peduli Donasi
-            </div>
-
-            <div class="centerItem mb-4" style="width: 50%">
-                Jangan khawatir tentang apa pun, kami siap membantu Anda dalam Donasi Barang.
+    <section class="pd-hero">
+        <div class="container pd-hero__inner">
+            <div class="pd-hero__content">
+                <span class="pd-eyebrow">Donasi barang, dampak nyata</span>
+                <h1>Salurkan barang layak pakai ke yayasan tepercaya.</h1>
+                <p>
+                    Peduli Donasi membantu donatur menemukan yayasan yang membutuhkan pakaian,
+                    buku, perlengkapan sekolah, dan barang bermanfaat lain secara aman dan mudah.
+                </p>
+                <div class="pd-hero__actions">
+                    <a href="{{ route('yayasanList') }}" class="btn button1">Mulai Donasi</a>
+                    <a href="#cara-kerja" class="btn pd-btn-secondary">Lihat Cara Kerja</a>
+                </div>
             </div>
         </div>
-        <div data-aos="fade" data-aos-delay="200">
-            {{--        Advantage--}}
-            <div class="center">
-                <div class="container" style="max-height: max-content;">
-                    <div class="row" >
-                        <div class="col-lg-4 col-sm-12">
-                            <div class="centerItem" style="padding: 10px; flex-direction: column">
-                                <div class="center imgBurn mb-4">
-                                    <img class="d-block " src="{{ asset('storage/healthcare.png') }}" style="height: 100px">
-                                </div>
-                                <h5 class="displayText1 centerItem" style="font-size: 20px; width: 100%">Mudah Diakses</h5>
-{{--                                    <p class="w-75">--}}
-{{--                                        It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.--}}
-{{--                                    </p>--}}
-                            </div>
-                        </div>
-                        <div class="col-4">
-                            <div class="centerItem" style="padding: 10px; flex-direction: column">
-                                <div class="center imgBurn mb-4">
-                                    <img class="d-block " src="{{ asset('storage/healthcare.png') }}" style="height: 100px">
-                                </div>
-                                <h5 class="displayText1 centerItem" style="font-size: 20px; width: 100%">Aman</h5>
-{{--                                    <p class="w-75">--}}
-{{--                                        It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.--}}
-{{--                                    </p>--}}
-                            </div>
-                        </div>
-                        <div class="col-4">
-                            <div class="centerItem" style="padding: 10px; flex-direction: column">
-                                <div class="center imgBurn mb-4">
-                                    <img class="d-block " src="{{ asset('storage/healthcare.png') }}" style="height: 100px">
-                                </div>
-                                <h5 class="displayText1 centerItem" style="font-size: 20px; width: 100%">Yayasan Terpercaya</h5>
-{{--                                    <p class="w-75">--}}
-{{--                                        It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout.--}}
-{{--                                    </p>--}}
-                            </div>
-                        </div>
+    </section>
+
+    <section class="pd-impact-strip">
+        <div class="container">
+            <div class="row g-3">
+                <div class="col-6 col-lg-3">
+                    <div class="pd-stat">
+                        <strong>{{ $yayasan->count() }}+</strong>
+                        <span>Yayasan tampil</span>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="pd-stat">
+                        <strong>4</strong>
+                        <span>Kategori utama</span>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="pd-stat">
+                        <strong>24/7</strong>
+                        <span>Akses donatur</span>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="pd-stat">
+                        <strong>Aman</strong>
+                        <span>Alur terverifikasi</span>
                     </div>
                 </div>
             </div>
-            <br>
-
-
         </div>
-    </div>
+    </section>
 
-    <div class="backgroundForumGradient centerItem" style="max-height: max-content">
-        <div class="row">
-            <div class="col-lg-6 p-5 centerItem">
-                <img class="d-block" src="{{ asset('storage/ForumIllu.png') }}" style="height: 400px">
+    <section id="cara-kerja" class="pd-section">
+        <div class="container">
+            <div class="pd-section-heading">
+                <span class="pd-eyebrow">Cara kerja</span>
+                <h2>Donasi barang selesai dalam beberapa langkah.</h2>
             </div>
-
-            <div class="col-lg-6 p-5" style="display:flex; flex-direction: column; justify-content: center; text-align: start; align-items: start">
-                <div class="displayText1 mb-3" style="font-size: 40px; line-height:110%; color: white">Bergabunglah dengan Kami<br>Forum Diskusi</div>
-                <div class="w-75" style="color: white">There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some form, by injected humour, or randomised words which don't look even slightly believable</div>
-                <a type="button" href="{{ route('forum') }}"class="btn mt-5 btn-light btn-lg btn-block rounded-pill paddingButton">Join Forum</a>
-            </div>
-        </div>
-    </div>
-    {{--        Popular Business--}}
-    <div class="center container mt-5 mb-5" style="min-height: 300px; max-height: max-content">
-
-        <div class="displayText2" style="color: lightseagreen; font-weight: bold">
-            Menyalurkan Donasi Barang
-
-        </div>
-
-        <div class="displayText1 mb-2" style="font-size: 40px; line-height: 120%; ">
-            Daftar Yayasan
-        </div>
-
-        <div class="blog" style="padding-bottom: 30px">
-            <div class="center container">
-                <div class="owl-carousel owl-theme blog-post">
-                    @foreach($yayasan as $y)
-                        <div class="blog-content" data-aos="fade-right">
-                            <div class="boxShadow" style="min-height: max-content">
-                                <img src="{{ asset('storage/' . $y->logo) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="card-img-top" style="width: 100%; height: 230px; object-fit: cover">
-                                <div class="p-3">
-
-                                    <div style="padding-bottom: 20px">
-                                        <h5 class="card-title displayText2" style="color: lightseagreen; font-weight: normal;">{{ $y->city }}</h5>
-                                        <h5 class="card-title hideOverflowText mb-3 fw-bold" style="color: black; font-size: 20px;">{{ $y->name }}</h5>
-                                        <div class="hideOverflowText2 mb-3">
-                                            {{ $y->description }}
-                                        </div>
-
-                                        <div>
-                                            <div class="fw-bold">What We Need :</div>
-                                            <div style="display: flex; gap: 10px">
-                                                @if($y->kategoriDonasiYayasan !== null)
-                                                    @foreach($y->kategoriDonasiYayasan as $kdy)
-                                                        @if($kdy !== null && $kdy->kategoriDonasi !== null)
-                                                            <div class="">
-                                                                <i class="fa-solid circleIcon {{ $kdy->kategoriDonasi->css_class_name_color }} {{ $kdy->kategoriDonasi->css_class_name_icon }}"></i>
-                                                            </div>
-                                                        @endif
-                                                    @endforeach
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <a href="{{ route('yayasanDetail') }}?id={{ $y->id }}"  class="btn w-100 button1">Donasi</a>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="pd-card pd-step-card">
+                        <span>1</span>
+                        <h3>Pilih yayasan</h3>
+                        <p>Cari yayasan berdasarkan kebutuhan dan profil lembaga.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="pd-card pd-step-card">
+                        <span>2</span>
+                        <h3>Isi detail barang</h3>
+                        <p>Lengkapi kategori, kondisi, jumlah, foto, dan alamat pengiriman.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="pd-card pd-step-card">
+                        <span>3</span>
+                        <h3>Pantau status</h3>
+                        <p>Nomor resi dan timeline membantu donatur mengikuti proses donasi.</p>
+                    </div>
                 </div>
             </div>
         </div>
+    </section>
 
-    </div>
+    <section class="pd-section pd-section-soft">
+        <div class="container">
+            <div class="pd-section-heading pd-section-heading-row">
+                <div>
+                    <span class="pd-eyebrow">Kebutuhan mendesak</span>
+                    <h2>Yayasan yang siap menerima bantuan.</h2>
+                </div>
+                <a href="{{ route('yayasanList') }}" class="btn pd-btn-secondary">Lihat Semua</a>
+            </div>
+            <div class="row g-4">
+                @forelse($yayasan as $y)
+                    <div class="col-md-6 col-xl-4">
+                        <article class="pd-card pd-foundation-card">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::url($y->logo ?: 'images/noimage.png') }}"
+                                 onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"
+                                 alt="Logo {{ $y->name }}">
+                            <div class="pd-foundation-card__body">
+                                <span>{{ $y->city }}</span>
+                                <h3>{{ $y->name }}</h3>
+                                <p>{{ \Illuminate\Support\Str::limit($y->description, 120) }}</p>
+                                <div class="pd-category-row" aria-label="Kategori barang yang dibutuhkan">
+                                    @foreach($y->kategoriDonasiYayasan as $kdy)
+                                        @if($kdy && $kdy->kategoriDonasi)
+                                            <i class="fa-solid {{ $kdy->kategoriDonasi->css_class_name_icon }}" title="{{ $kdy->kategoriDonasi->name }}"></i>
+                                        @endif
+                                    @endforeach
+                                </div>
+                                <a href="{{ route('yayasanDetail') }}?id={{ $y->id }}" class="btn button1 w-100">Donasi ke Yayasan</a>
+                            </div>
+                        </article>
+                    </div>
+                @empty
+                    <div class="col-12">
+                        <div class="pd-empty-state">Belum ada yayasan yang tersedia.</div>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </section>
 
+    <section class="pd-section">
+        <div class="container">
+            <div class="pd-section-heading">
+                <span class="pd-eyebrow">Kategori barang</span>
+                <h2>Pilih barang yang paling dibutuhkan penerima manfaat.</h2>
+            </div>
+            <div class="pd-category-grid">
+                @forelse($kategoriDonasi as $kategori)
+                    <div class="pd-category-card">
+                        <i class="fa-solid {{ $kategori->css_class_name_icon }}"></i>
+                        <span>{{ $kategori->name }}</span>
+                    </div>
+                @empty
+                    <div class="pd-empty-state">Kategori donasi belum tersedia.</div>
+                @endforelse
+            </div>
+        </div>
+    </section>
 
-    <script src="{{ asset('js/home.js') }}" defer></script>
+    <section class="pd-story-band">
+        <div class="container">
+            <div class="pd-story-band__content">
+                <span class="pd-eyebrow">Cerita dampak</span>
+                <h2>Satu barang yang tersimpan di rumah bisa menjadi awal yang berarti bagi orang lain.</h2>
+                <p>
+                    Setiap donasi barang membantu yayasan memenuhi kebutuhan harian penerima manfaat,
+                    mulai dari pendidikan, pakaian, hingga dukungan kegiatan sosial.
+                </p>
+                <a href="{{ route('forum') }}" class="btn pd-btn-light">Buka Forum</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="pd-section pd-section-soft">
+        <div class="container">
+            <div class="pd-section-heading pd-section-heading-row">
+                <div>
+                    <span class="pd-eyebrow">Artikel</span>
+                    <h2>Inspirasi dan edukasi donasi barang.</h2>
+                </div>
+                <a href="{{ route('artikelList') }}" class="btn pd-btn-secondary">Lihat Artikel</a>
+            </div>
+            <div class="row g-4">
+                @forelse($articles as $article)
+                    <div class="col-md-6 col-xl-4">
+                        <article class="pd-card pd-article-card">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::url($article->image ?: 'images/noimage.png') }}"
+                                 onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"
+                                 alt="{{ $article->title }}">
+                            <div>
+                                <span>{{ optional($article->created_at)->format('d M Y') }}</span>
+                                <h3>{{ $article->title }}</h3>
+                                <p>{{ \Illuminate\Support\Str::limit($article->description, 120) }}</p>
+                                <a href="{{ route('artikelDetail') }}?id={{ $article->id }}">Baca selengkapnya</a>
+                            </div>
+                        </article>
+                    </div>
+                @empty
+                    <div class="col-12">
+                        <div class="pd-empty-state">Belum ada artikel yang tersedia.</div>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
+    <section class="pd-section">
+        <div class="container">
+            <div class="pd-section-heading">
+                <span class="pd-eyebrow">FAQ</span>
+                <h2>Pertanyaan yang sering ditanyakan.</h2>
+            </div>
+            <div class="accordion pd-faq" id="homeFaqAccordion">
+                @forelse($faqs as $faq)
+                    <div class="accordion-item">
+                        <h3 class="accordion-header" id="faqHeading{{ $faq->id }}">
+                            <button class="accordion-button {{ $loop->first ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse{{ $faq->id }}" aria-expanded="{{ $loop->first ? 'true' : 'false' }}" aria-controls="faqCollapse{{ $faq->id }}">
+                                {{ $faq->title }}
+                            </button>
+                        </h3>
+                        <div id="faqCollapse{{ $faq->id }}" class="accordion-collapse collapse {{ $loop->first ? 'show' : '' }}" aria-labelledby="faqHeading{{ $faq->id }}" data-bs-parent="#homeFaqAccordion">
+                            <div class="accordion-body">
+                                {{ $faq->description }}
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="pd-empty-state">FAQ belum tersedia.</div>
+                @endforelse
+            </div>
+        </div>
+    </section>
+
+    <section class="pd-final-cta">
+        <div class="container">
+            <h2>Siap menyalurkan barang bermanfaat hari ini?</h2>
+            <p>Pilih yayasan, lengkapi detail barang, dan mulai dampak baik dari rumah.</p>
+            <a href="{{ route('yayasanList') }}" class="btn pd-btn-light">Mulai Donasi</a>
+        </div>
+    </section>
 @endsection
-

@@ -93,7 +93,7 @@ class AdminController extends Controller
         ]);
 
         $validatedData['user_id'] = $request->user()->id;
-        $validatedData['image'] = $request->file('image')->store('images/article');
+        $validatedData['image'] = $request->file('image')->store('images/article', 'public');
 
         Article::create($validatedData);
         return redirect()->route('adminArticleHome');

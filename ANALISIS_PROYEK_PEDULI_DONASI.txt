@@ -1,0 +1,381 @@
+ANALISIS PROYEK PEDULI DONASI
+=============================
+
+Tanggal dibuat ulang: 11 Juli 2026
+
+
+1. RINGKASAN
+------------
+Peduli Donasi adalah aplikasi web monolith berbasis Laravel 8.
+Artinya, back-end dan front-end berada dalam satu project Laravel.
+
+Aplikasi ini menggunakan:
+- Laravel untuk back-end
+- Blade untuk tampilan halaman
+- MySQL atau MariaDB untuk database
+- Laravel Mix untuk build asset CSS dan JavaScript
+
+Fitur utama aplikasi:
+- Login dan register user
+- Role user: admin, donatur, yayasan
+- Daftar yayasan
+- Detail yayasan
+- Donasi barang
+- Approval pendaftaran yayasan
+- Artikel
+- Forum diskusi
+- FAQ
+- Profile donatur
+- Profile yayasan
+- Integrasi resi dengan Kurir Simulator
+
+
+2. STRUKTUR FOLDER PENTING
+--------------------------
+app/
+Berisi kode utama aplikasi Laravel.
+
+app/Http/Controllers/
+Berisi logic fitur aplikasi.
+Contohnya:
+- HomeController
+- YayasanController
+- ApprovalController
+- AdminController
+- ArticleController
+- DiscussionController
+- FaqController
+- ProfileController
+
+app/Models/
+Berisi model database.
+Contohnya:
+- User
+- Role
+- Yayasan
+- Donation
+- Article
+- Discussion
+- Faq
+- ApprovalYayasan
+
+app/Utils/
+Berisi helper tambahan.
+Contohnya:
+- ResiIntegration
+- PeduliDonasiConstants
+
+routes/
+Berisi daftar route aplikasi.
+File utama:
+- routes/web.php
+- routes/api.php
+
+resources/views/
+Berisi file Blade untuk tampilan halaman.
+Contohnya:
+- home.blade.php
+- yayasanList.blade.php
+- yayasanDetail.blade.php
+- artikelList.blade.php
+- forum.blade.php
+- faq.blade.php
+- auth/login.blade.php
+- auth/register.blade.php
+
+resources/js/
+Source JavaScript yang dibuild oleh Laravel Mix.
+
+resources/sass/
+Source Sass/CSS yang dibuild oleh Laravel Mix.
+
+public/
+Berisi file yang bisa diakses browser.
+Contohnya:
+- public/index.php
+- public/css
+- public/js
+- public/storage
+
+database/migrations/
+Berisi struktur tabel database.
+
+database/seeders/
+Berisi data awal untuk testing atau development.
+
+storage/
+Berisi cache, log, session, dan file upload.
+
+
+3. TECH STACK BACK-END
+----------------------
+Framework:
+- Laravel 8
+
+Bahasa:
+- PHP
+
+Database:
+- MySQL atau MariaDB
+
+ORM:
+- Eloquent ORM
+
+Authentication:
+- Laravel UI
+
+API/Auth tambahan:
+- Laravel Sanctum, sudah terpasang tetapi API masih minimal
+
+HTTP Client:
+- Guzzle / Laravel HTTP Client
+
+Testing:
+- PHPUnit
+
+
+4. TECH STACK FRONT-END
+-----------------------
+Template:
+- Blade
+
+Bahasa:
+- HTML
+- CSS
+- JavaScript
+- Sass
+
+Build tool:
+- Laravel Mix
+- Webpack
+
+Library front-end:
+- Bootstrap
+- jQuery
+- Axios
+- UIkit
+- Font Awesome
+- SweetAlert2
+- Owl Carousel
+- AOS animation
+
+
+5. VERSI DEPENDENCY UTAMA
+-------------------------
+Berdasarkan composer.lock:
+- Laravel Framework: 8.83.27
+- Laravel UI: 3.4.6
+- Laravel Sanctum: 2.15.1
+- Guzzle: 7.5.0
+- PHPUnit: 9.5.28
+
+Berdasarkan package-lock.json:
+- Laravel Mix: 6.0.49
+- Webpack: 5.75.0
+- Bootstrap: 5.2.3
+- Axios: 0.21.4
+- Sass: 1.56.1
+- Sass Loader: 11.1.1
+- PostCSS: 8.4.19
+
+
+6. TOOLS YANG PERLU DIINSTALL
+-----------------------------
+Wajib:
+- PHP minimal 8.0.2
+- Composer 2.x
+- MySQL 5.7/8.x atau MariaDB 10.x
+- Browser modern seperti Chrome, Edge, atau Firefox
+
+Disarankan:
+- PHP 8.1
+- Node.js LTS, misalnya Node 18 atau 20
+- npm
+- Git
+
+Opsional:
+- Docker Desktop
+- Docker Compose
+
+PHP extension yang dibutuhkan:
+- pdo_mysql
+- mbstring
+- curl
+- xml / dom
+- fileinfo
+- openssl
+- tokenizer
+- ctype
+- json
+- zip
+- gd
+- bcmath
+
+Catatan:
+Dockerfile project memakai PHP 8.1 FPM.
+Namun docker-compose.yml belum menyediakan service database.
+Jadi kalau memakai Docker, database tetap perlu disiapkan sendiri.
+
+
+7. LANGKAH MENJALANKAN PROJECT
+------------------------------
+Buka terminal di folder project:
+
+cd C:\Users\ASUS\Documents\Codex\peduli-donasi
+
+Install dependency PHP:
+
+composer install
+
+Kalau Composer belum tersedia di PATH dan memakai XAMPP:
+
+Invoke-WebRequest -Uri "https://getcomposer.org/download/latest-stable/composer.phar" -OutFile "composer.phar"
+C:\xampp\php\php.exe composer.phar install
+
+Copy file environment:
+
+Copy-Item .env.example .env
+
+Generate APP_KEY:
+
+php artisan key:generate
+
+Isi minimal file .env:
+
+APP_NAME="Peduli Donasi"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=peduli_donasi
+DB_USERNAME=root
+DB_PASSWORD=
+
+KURIR_SIMULATOR_URL=http://127.0.0.1:8001
+
+Buat database:
+
+mysql -u root -e "CREATE DATABASE IF NOT EXISTS peduli_donasi CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+Jalankan migration dan seeder:
+
+php artisan migrate --seed
+
+Buat storage link:
+
+php artisan storage:link
+
+Install dependency front-end:
+
+npm install
+
+Build asset:
+
+npm run dev
+
+Jalankan server lokal:
+
+php artisan serve --host=127.0.0.1 --port=8000
+
+Buka di browser:
+
+http://127.0.0.1:8000
+
+
+8. ROUTE YANG BISA DICEK
+------------------------
+- http://127.0.0.1:8000/
+- http://127.0.0.1:8000/login
+- http://127.0.0.1:8000/register
+- http://127.0.0.1:8000/yayasan
+- http://127.0.0.1:8000/artikel
+- http://127.0.0.1:8000/forum
+- http://127.0.0.1:8000/faq
+
+
+9. AKUN DEFAULT DARI SEEDER
+---------------------------
+Admin:
+- Email: admin@pedulidonasi.com
+- Password: admin
+
+Donatur:
+- Email: donatur@pedulidonasi.com
+- Password: donatur
+
+Yayasan:
+- Email: yayasan1@pedulidonasi.com
+- Password: yayasan
+
+Akun yayasan lain:
+- yayasan2@pedulidonasi.com
+- yayasan3@pedulidonasi.com
+- sampai yayasan12@pedulidonasi.com
+
+Password semua akun yayasan:
+- yayasan
+
+
+10. CATATAN PENTING
+-------------------
+Fitur donasi terhubung ke Kurir Simulator.
+Config-nya ada di .env:
+
+KURIR_SIMULATOR_URL=http://127.0.0.1:8001
+
+Kalau service Kurir Simulator belum berjalan:
+- Halaman aplikasi masih bisa dibuka
+- Login masih bisa
+- Daftar yayasan masih bisa
+- Artikel, forum, dan FAQ masih bisa
+- Submit donasi atau cek resi bisa gagal
+
+
+11. TROUBLESHOOTING
+-------------------
+Masalah: php tidak dikenali
+Solusi:
+- Gunakan C:\xampp\php\php.exe
+- Atau tambahkan C:\xampp\php ke PATH Windows
+
+Masalah: composer tidak dikenali
+Solusi:
+- Install Composer for Windows
+- Atau gunakan composer.phar
+
+Masalah: database connection refused
+Solusi:
+- Pastikan MySQL atau MariaDB sudah running
+- Cek DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+
+Masalah: tabel tidak ditemukan
+Solusi:
+- Jalankan php artisan migrate --seed
+
+Masalah: gambar upload tidak muncul
+Solusi:
+- Jalankan php artisan storage:link
+
+Masalah: npm error di PowerShell
+Solusi:
+- Gunakan npm.cmd install
+- Gunakan npm.cmd run dev
+
+
+12. KESIMPULAN
+--------------
+Project ini adalah aplikasi Laravel 8 dengan Blade sebagai front-end utama.
+Strukturnya masih mengikuti pola standar Laravel, sehingga cukup mudah
+dipahami jika sudah mengenal route, controller, model, view, migration,
+dan seeder.
+
+Untuk menjalankan project, bagian paling penting adalah:
+1. PHP dan Composer siap
+2. Database MySQL atau MariaDB berjalan
+3. File .env sudah benar
+4. Migration dan seeder sudah dijalankan
+5. Server Laravel dijalankan dengan php artisan serve
+

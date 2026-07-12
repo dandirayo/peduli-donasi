@@ -2,16 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ChangePasswordRequest;
+use App\Http\Requests\UpdateDonaturProfileRequest;
 use App\Models\User;
+use App\Services\KurirSimulatorService;
 use App\Utils\PeduliDonasiConstants;
-use App\Utils\ResiIntegration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class ProfileController extends Controller
 {
-    public function __construct()
+    private $kurirSimulatorService;
+
+    public function __construct(KurirSimulatorService $kurirSimulatorService)
     {
+        $this->kurirSimulatorService = $kurirSimulatorService;
         $this->middleware('auth');
     }
 
@@ -23,12 +28,7 @@ class ProfileController extends Controller
         $donationPoints = 0;
         if($user->donation !== null) {
             foreach ($user->donation as $donation) {
-                $newStatus = ResiIntegration::getResiStatus($donation->resi_kurir);
-
-                if($newStatus != PeduliDonasiConstants::STATUS_PENGIRIMAN_SELESAI) $donation->status = ResiIntegration::getResiStatus($donation->resi_kurir);
-                else $donation->status = PeduliDonasiConstants::DONASI_STATUS_SELESAI;
-
-                $donation->save();
+                $this->kurirSimulatorService->syncDonationStatus($donation);
 
                 if($donation->status == PeduliDonasiConstants::DONASI_STATUS_SELESAI) $donationPoints = $donationPoints + 1;
             }
@@ -40,21 +40,14 @@ class ProfileController extends Controller
         ]);
     }
 
-    public function updateProfileDonatur(Request $request)
+    public function updateProfileDonatur(UpdateDonaturProfileRequest $request)
     {
-//        dd($request);
-
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::PROFILE_DONATUR_UPDATE_GAGAL;
 
         if($request->user() === null) $retMessage = PeduliDonasiConstants::LOGIN_DAHULU;
         else {
-            $validatedData = $request->validate([
-                'name' => ['required', 'string', 'max:255'],
-                'email' => ['required', 'string', 'email', 'max:255'],
-                'phone' => ['required', 'string'],
-                'image' => ['mimetypes:image/jpeg,image/png', 'max:4096']
-            ]);
+            $validatedData = $request->validated();
             $validatedData['id'] = $request->user()->id;
 
             $user = User::find($validatedData['id']);
@@ -68,7 +61,7 @@ class ProfileController extends Controller
                 if($otherUserWithSameEmail) $retMessage = PeduliDonasiConstants::PROFILE_DONATUR_UPDATE_GAGAL_EMAIL_USED;
                 else {
                     if($request->image === null) $validatedData['image'] = $user->image;
-                    else $validatedData['image'] = $request->file('image')->store('profile-images');
+                    else $validatedData['image'] = $request->file('image')->store('profile-images', 'public');
 
                     $user->name = $validatedData['name'];
                     $user->email = $validatedData['email'];
@@ -88,15 +81,12 @@ class ProfileController extends Controller
         ];
     }
 
-    public function changePassword(Request $request)
+    public function changePassword(ChangePasswordRequest $request)
     {
         $retSuccess = false;
-        $retMessage = 'Old Password Wrong!';
+        $retMessage = PeduliDonasiConstants::PASSWORD_LAMA_SALAH;
 
-        $validatedData = $request->validate([
-            'password' => ['required', 'string'],
-            'new_password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+        $validatedData = $request->validated();
 
         $user = User::find($request->user()->id);
         if(Hash::check($validatedData['password'], $user->password)) {
@@ -104,7 +94,7 @@ class ProfileController extends Controller
             $user->save();
 
             $retSuccess = true;
-            $retMessage = 'Successfully Change Your Password!';
+            $retMessage = PeduliDonasiConstants::PASSWORD_BERHASIL_DIUBAH;
         }
 
         return [

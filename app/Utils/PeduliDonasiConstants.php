@@ -14,10 +14,13 @@ class PeduliDonasiConstants
 
     public const DONASI_TIDAK_DITEMUKAN = 'Donasi tidak ditemukan!';
     public const DONASI_BUKAN_MILIKMU = 'Maaf data donasi tersebut bukan milikmu!';
-    public const DONASI_BERHASIL = 'Donasi berhasil, harap segera melakukan pengisian ressi!';
+    public const DONASI_BERHASIL = 'Donasi berhasil, harap segera melakukan pengisian resi!';
+    public const DONASI_BERHASIL_KURIR_PENDING = 'Donasi berhasil dicatat, tetapi Kurir Simulator belum dapat dihubungi. Silakan isi resi secara manual jika sudah tersedia.';
     public const DONASI_GAGAL = 'Donasi gagal, terjadi kesalahan!';
-    public const DONASI_GAGAL_INSERT_DATA_DONASI = 'Donasi gagal, terjadi kesalahan saat menginsert data';
-    public const DONASI_STATUS_MENUNGGU_RESSI = 'Menunggu Ressi';
+    public const DONASI_GAGAL_INSERT_DATA_DONASI = 'Donasi gagal, terjadi kesalahan saat menyimpan data.';
+    public const DONASI_STATUS_MENUNGGU_RESSI = 'Menunggu Resi';
+    public const DONASI_STATUS_MENUNGGU_RESSI_LEGACY = 'Menunggu Ressi';
+    public const DONASI_STATUS_KURIR_PENDING = 'Kurir Belum Tersinkronisasi';
     public const DONASI_STATUS_MENUNGGU_PICKUP = 'Menunggu Pickup';
     public const DONASI_STATUS_SEDANG_DALAM_PENGIRIMAN = 'Sedang Dalam Pengiriman';
     public const DONASI_STATUS_SEDANG_DIKIRIM_KURIR = 'Sedang Dikirim oleh Kurir';
@@ -27,6 +30,8 @@ class PeduliDonasiConstants
     public const DONASI_STATUS_UPDATE_BERHASIL = 'Berhasil update status donasi!';
     public const DONASI_INPUT_RESI_BERHASIL = 'Berhasil menginput resi!';
     public const DONASI_INPUT_RESI_GAGAL = 'Gagal menginput resi!';
+    public const PASSWORD_LAMA_SALAH = 'Kata sandi lama tidak sesuai!';
+    public const PASSWORD_BERHASIL_DIUBAH = 'Kata sandi berhasil diubah!';
 
     public const FORUM_INPUT_BERHASIL = 'Berhasil membuat diskusi baru!';
     public const FORUM_INPUT_GAGAL = 'Gagal membuat diskusi baru!';

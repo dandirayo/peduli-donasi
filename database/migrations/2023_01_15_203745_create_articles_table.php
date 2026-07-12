@@ -32,6 +32,6 @@ class CreateArticlesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('artikel_yayasan');
+        Schema::dropIfExists('articles');
     }
 }

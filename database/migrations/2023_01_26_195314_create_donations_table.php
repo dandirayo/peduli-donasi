@@ -44,6 +44,6 @@ class CreateDonationsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('donasi');
+        Schema::dropIfExists('donations');
     }
 }

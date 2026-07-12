@@ -17,25 +17,25 @@
                 </div>
 
                 <div class="flexEnd" >
-                    <button class="btn" data-toggle="modal" data-target="#editYayasanModal" style="color:lightseagreen"> <i class="fa-sharp fa-solid fa-pen mx-1"></i> Edit Yayasan Info</button>
+                    <button class="btn" data-bs-toggle="modal" data-bs-target="#editYayasanModal" style="color:lightseagreen"> <i class="fa-sharp fa-solid fa-pen mx-1"></i> Ubah Info Yayasan</button>
                 </div>
             </div>
             <div class="my-5">
                 <ul class="nav nav-tabs nav-fill"  role="tablist">
                     <li class="nav-item">
-                        <a class="nav-link active" id="pills-about-tab" data-toggle="pill" href="#pills-about" role="tab" aria-controls="pills-home" aria-selected="true">Tentang</a>
+                        <a class="nav-link active" id="pills-about-tab" data-bs-toggle="pill" href="#pills-about" role="tab" aria-controls="pills-home" aria-selected="true">Tentang</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" id="pills-programme-tab" data-toggle="pill" href="#pills-programme" role="tab" aria-controls="pills-programme" aria-selected="true">Program</a>
+                        <a class="nav-link" id="pills-programme-tab" data-bs-toggle="pill" href="#pills-programme" role="tab" aria-controls="pills-programme" aria-selected="true">Program</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" id="pills-activity-tab" data-toggle="pill" href="#pills-activity" role="tab" aria-controls="pills-activity" aria-selected="true">Aktivitas</a>
+                        <a class="nav-link" id="pills-activity-tab" data-bs-toggle="pill" href="#pills-activity" role="tab" aria-controls="pills-activity" aria-selected="true">Aktivitas</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" id="pills-contact-tab" data-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="true">Kontak</a>
+                        <a class="nav-link" id="pills-contact-tab" data-bs-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="true">Kontak</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" id="pills-donatur-tab" data-toggle="pill" href="#pills-donatur" role="tab" aria-controls="pills-donatur" aria-selected="true">Donatur</a>
+                        <a class="nav-link" id="pills-donatur-tab" data-bs-toggle="pill" href="#pills-donatur" role="tab" aria-controls="pills-donatur" aria-selected="true">Donatur</a>
                     </li>
                 </ul>
 
@@ -47,7 +47,7 @@
                             </div>
 
                             <div class="flexEnd mt-5">
-                                <button id="btn-edit-about" class="btn" data-toggle="modal" data-target="#editAboutModal" style="color:lightseagreen"> <i class="fa-sharp fa-solid fa-pen mx-1"></i> Ubah Deskripsi Yayasan</button>
+                                <button id="btn-edit-about" class="btn" data-bs-toggle="modal" data-bs-target="#editAboutModal" style="color:lightseagreen"> <i class="fa-sharp fa-solid fa-pen mx-1"></i> Ubah Deskripsi Yayasan</button>
                             </div>
                         </div>
                     </div>
@@ -56,7 +56,7 @@
                             <div class="displayText2 d-flex justify-content-between align-items-center">
                                 <span>Tambah Program Baru</span>
                                 <span>
-                                    <button class="btn button1" data-toggle="modal" data-target="#addProgramModal">
+                                    <button class="btn button1" data-bs-toggle="modal" data-bs-target="#addProgramModal">
                                         <i class="fa-solid fa-plus"></i>
                                     </button>
                                 </span>
@@ -77,7 +77,7 @@
                                 </div>
 
                                 <div class="d-flex justify-content-end align-items-center col-md-2 gap-1">
-                                    <button id="btn-edit-program#{{ $programYayasan->id }}" class="btn btn-outline-primary btn-edit-program" data-toggle="modal" data-target="#editProgramModal"> <i class="fa-sharp fa-solid fa-pen"></i> </button>
+                                    <button id="btn-edit-program#{{ $programYayasan->id }}" class="btn btn-outline-primary btn-edit-program" data-bs-toggle="modal" data-bs-target="#editProgramModal"> <i class="fa-sharp fa-solid fa-pen"></i> </button>
                                     <button id="btn-delete-program#{{ $programYayasan->id }}" class="btn btn-outline-danger btn-delete-program"> <i class="fa-solid fa-trash"></i> </button>
                                 </div>
                             </div>
@@ -88,7 +88,7 @@
                             <div class="displayText2 d-flex justify-content-between align-items-center">
                                 <span>Tambah Aktivitas Baru</span>
                                 <span>
-                                    <button class="btn button1" data-toggle="modal" data-target="#addActivityModal">
+                                    <button class="btn button1" data-bs-toggle="modal" data-bs-target="#addActivityModal">
                                         <i class="fa-solid fa-plus"></i>
                                     </button>
                                 </span>
@@ -108,7 +108,7 @@
                                 </div>
 
                                 <div class="d-flex justify-content-end align-items-center col-md-2 gap-1">
-                                    <button id="btn-edit-activity#{{ $activityYayasan->id }}" class="btn btn-outline-primary btn-edit-activity" data-toggle="modal" data-target="#editActivityModal"> <i class="fa-sharp fa-solid fa-pen"></i> </button>
+                                    <button id="btn-edit-activity#{{ $activityYayasan->id }}" class="btn btn-outline-primary btn-edit-activity" data-bs-toggle="modal" data-bs-target="#editActivityModal"> <i class="fa-sharp fa-solid fa-pen"></i> </button>
                                     <button id="btn-delete-activity#{{ $activityYayasan->id }}" class="btn btn-outline-danger btn-delete-activity"> <i class="fa-solid fa-trash"></i> </button>
                                 </div>
                             </div>
@@ -155,7 +155,7 @@
                         </div>
 
                         <div class="flexEnd" >
-                            <button class="btn" data-toggle="modal" data-target="#editContactModal" style="color:lightseagreen"> <i class="fa-sharp fa-solid fa-pen mx-1"></i> Edit Contact Info</button>
+                            <button class="btn" data-bs-toggle="modal" data-bs-target="#editContactModal" style="color:lightseagreen"> <i class="fa-sharp fa-solid fa-pen mx-1"></i> Ubah Info Kontak</button>
                         </div>
                     </div>
                     <div class="tab-pane fade" id="pills-donatur" role="tabpanel" aria-labelledby="pills-donatur-tab">
@@ -191,7 +191,7 @@
                     <h5 class="modal-title" id="exampleModalLongTitle">Tambah Program Baru</h5>
 
 
-                    <i class="fa-solid fa-xmark close pointer-event"  data-dismiss="modal"></i>
+                    <i class="fa-solid fa-xmark close pointer-event"  data-bs-dismiss="modal"></i>
                 </div>
                 <div class="modal-body">
                     <form class="px-3 pb-3" id="formInputAddProgram" enctype="multipart/form-data">
@@ -238,7 +238,7 @@
                         </div>
 
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" form="formInputAddProgram" class="btn button1">Tambahkan Program</button>
                         </div>
                     </form>
@@ -255,7 +255,7 @@
                     <h5 class="modal-title" id="exampleModalLongTitle">Tambah Aktivitas Baruy</h5>
 
 
-                    <i class="fa-solid fa-xmark close pointer-event"  data-dismiss="modal"></i>
+                    <i class="fa-solid fa-xmark close pointer-event"  data-bs-dismiss="modal"></i>
                 </div>
                 <div class="modal-body">
                     <form class="px-3 pb-3" id="formInputAddActivity" enctype="multipart/form-data">
@@ -302,7 +302,7 @@
                         </div>
 
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" form="formInputAddActivity" class="btn button1">Tambahkan Aktivitas</button>
                         </div>
                     </form>
@@ -319,7 +319,7 @@
                     <h5 class="modal-title" id="exampleModalLongTitle">Ubah Aktivitas</h5>
 
 
-                    <i class="fa-solid fa-xmark close pointer-event"  data-dismiss="modal"></i>
+                    <i class="fa-solid fa-xmark close pointer-event"  data-bs-dismiss="modal"></i>
                 </div>
                 <div class="modal-body">
                     <form class="px-3 pb-3" id="formInputEditActivity" enctype="multipart/form-data">
@@ -367,7 +367,7 @@
                         </div>
 
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" form="formInputEditActivity" class="btn button1">Update Activity</button>
                         </div>
                     </form>
@@ -384,7 +384,7 @@
                     <h5 class="modal-title" id="exampleModalLongTitle">Ubah Program</h5>
 
 
-                    <i class="fa-solid fa-xmark close pointer-event"  data-dismiss="modal"></i>
+                    <i class="fa-solid fa-xmark close pointer-event"  data-bs-dismiss="modal"></i>
                 </div>
                 <div class="modal-body">
                     <form class="px-3 pb-3" id="formInputEditProgram" enctype="multipart/form-data">
@@ -432,7 +432,7 @@
                         </div>
 
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" form="formInputEditProgram" class="btn button1">Ubah Program</button>
                         </div>
                     </form>
@@ -447,7 +447,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="exampleModalLongTitle">Ubah Kontak</h5>
-                    <i class="fa-solid fa-xmark close pointer-event"  data-dismiss="modal"></i>
+                    <i class="fa-solid fa-xmark close pointer-event"  data-bs-dismiss="modal"></i>
                 </div>
                 <div class="modal-body">
                     <form class="p-3" id="formInputEditContact">
@@ -478,7 +478,7 @@
                             <input class="form-control" name="bank_owner" id="bank_owner-edit-contact" placeholder="Pemilik Rekening" value="{{ $yayasan->bank_owner }}">
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" form="formInputEditContact" class="btn button1">Ubah Kontak</button>
                         </div>
                     </form>
@@ -495,7 +495,7 @@
                     <h5 class="modal-title" id="exampleModalLongTitle">Ubah Tentang</h5>
 
 
-                    <i class="fa-solid fa-xmark close pointer-event"  data-dismiss="modal"></i>
+                    <i class="fa-solid fa-xmark close pointer-event"  data-bs-dismiss="modal"></i>
                 </div>
                 <div class="modal-body">
                     <form class="p-3" id="formInputEditAbout">
@@ -506,7 +506,7 @@
                         </div>
 
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" form="formInputEditAbout" class="btn button1">Ubah Tentang</button>
                         </div>
                     </form>
@@ -515,7 +515,7 @@
         </div>
     </div>
 
-    <!-- Modal Edit Yayasan Info -->
+    <!-- Modal Ubah Info Yayasan -->
     <div class="modal fade" id="editYayasanModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
@@ -523,7 +523,7 @@
                     <h5 class="modal-title" id="exampleModalLongTitle">Ubah Yayasan</h5>
 
 
-                    <i class="fa-solid fa-xmark close pointer-event"  data-dismiss="modal"></i>
+                    <i class="fa-solid fa-xmark close pointer-event"  data-bs-dismiss="modal"></i>
                 </div>
                 <div class="modal-body">
                     <form class="px-3 pb-3" id="formInputEditYayasan" enctype="multipart/form-data">
@@ -567,7 +567,7 @@
 
 
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" form="formInputEditYayasan" class="btn button1">Ubah Yayasan</button>
                         </div>
                     </form>
@@ -673,7 +673,6 @@
                                             confirmButtonText: 'OK'
                                         }).then((result) => {
                                             if(result.isConfirmed) {
-                                                // TODO handle redirect page after success
                                             }
                                         });
                                     }
@@ -766,7 +765,6 @@
                                             confirmButtonText: 'OK'
                                         }).then((result) => {
                                             if(result.isConfirmed) {
-                                                // TODO handle redirect page after success
                                             }
                                         });
                                     }
@@ -819,7 +817,6 @@
                                 confirmButtonText: 'OK'
                             }).then((result) => {
                                 if(result.isConfirmed) {
-                                    // TODO handle redirect page after success
                                 }
                             });
                         }
@@ -860,7 +857,6 @@
                                 confirmButtonText: 'OK'
                             }).then((result) => {
                                 if(result.isConfirmed) {
-                                    // TODO handle redirect page after success
                                 }
                             });
                         }
@@ -903,7 +899,6 @@
                                 confirmButtonText: 'OK'
                             }).then((result) => {
                                 if(result.isConfirmed) {
-                                    // TODO handle redirect page after success
                                 }
                             });
                         }
@@ -946,7 +941,6 @@
                                 confirmButtonText: 'OK'
                             }).then((result) => {
                                 if(result.isConfirmed) {
-                                    // TODO handle redirect page after success
                                 }
                             });
                         }
@@ -989,7 +983,6 @@
                                 confirmButtonText: 'OK'
                             }).then((result) => {
                                 if(result.isConfirmed) {
-                                    // TODO handle redirect page after success
                                 }
                             });
                         }
@@ -1032,7 +1025,6 @@
                                 confirmButtonText: 'OK'
                             }).then((result) => {
                                 if(result.isConfirmed) {
-                                    // TODO handle redirect page after success
                                 }
                             });
                         }
@@ -1075,7 +1067,6 @@
                                 confirmButtonText: 'OK'
                             }).then((result) => {
                                 if(result.isConfirmed) {
-                                    // TODO handle redirect page after success
                                 }
                             });
                         }
@@ -1093,7 +1084,7 @@
                         data: 'gambar',
                         title: 'Gambar',
                         render: function(data, type, row) {
-                            return '<img src="{{ asset('storage/') }}' + data + '" onerror="this.onerror=null; this.src=\'{{ asset('/storage/images/noimage.png') }}\' " style="width: 100%; height: 100%; object-fit: cover">';
+                            return '<img src="{{ asset('storage') }}/' + data + '" onerror="this.onerror=null; this.src=\'{{ asset('/storage/images/noimage.png') }}\' " style="width: 100%; height: 100%; object-fit: cover">';
                         },
                         orderable: false,
                         searchable: false,

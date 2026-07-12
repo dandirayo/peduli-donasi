@@ -1,96 +1,81 @@
 @extends('layouts.app')
 
+@section('title', 'Daftar - Peduli Donasi')
+
 @section('content')
-    <div class="backgroundSec">
-        <div class="justify-content-center align-items-center p-5">
-            <div class="centerItem">
-                <div class="card">
-                    <div class="row boxShadow"  style="width: 60vw;height: fit-content;">
-                        <div class="col-lg-5 col-md-12 p-5 centerItem" style="flex-direction: column">
-                            <div class=" displayText1 mb-3" style="font-size: 30px">
-                                REGISTER
-                            </div>
-                            <form method="POST" action="{{ route('register') }}">
-                                @csrf
+    <section class="pd-auth-page">
+        <div class="pd-auth-card">
+            <div class="pd-auth-card__intro">
+                <span class="pd-eyebrow">Bergabung</span>
+                <h1>Buat akun untuk mulai menyalurkan kebaikan.</h1>
+                <p>Pilih peran sebagai donatur atau yayasan, lalu gunakan platform untuk mengelola donasi barang.</p>
+            </div>
+            <div class="pd-auth-card__form">
+                <h2>Daftar</h2>
+                <form method="POST" action="{{ route('register') }}">
+                    @csrf
 
-                                <div>
-                                    <div class="justify-content-start d-flex mt-3">Name</div>
-                                    <input id="name" type="text" class="mt-0 inputLogin @error('name') is-invalid @enderror" name="name" placeholder="Input your complete name" value="{{ old('name') }}" required autocomplete="name" autofocus>
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Nama Lengkap</label>
+                        <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" placeholder="Masukkan nama lengkap" value="{{ old('name') }}" required autocomplete="name" autofocus>
 
-                                    @error('name')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                    @enderror
-                                </div>
-
-                                <div>
-                                    <div class="justify-content-start d-flex mt-3">Email</div>
-                                    <input id="email" type="email" class="mt-0 inputLogin @error('email') is-invalid @enderror" name="email" placeholder="Input your email address" value="{{ old('email') }}" required autocomplete="email" autofocus>
-
-                                    @error('email')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                    @enderror
-                                </div>
-
-                                <div>
-                                    <div class="justify-content-start d-flex mt-3">Phone Number</div>
-                                    <input id="phone" class="mt-0 inputLogin @error('phone') is-invalid @enderror" name="phone" placeholder="Masukan nomor telepon" value="{{ old('phone') }}" required autocomplete="phone" autofocus>
-
-                                    @error('phone')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                    @enderror
-                                </div>
-
-                                <div>
-                                    <div class="justify-content-start d-flex mt-3">Select Role</div>
-                                    <select class="btn dropdown-toggle w-100 text-start btn-outline-secondary" id="role_id" name="role_id">
-                                        <option value="2">Donatur</option>
-                                        <option value="3">Yayasan</option>
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <div>
-                                        <div class="justify-content-start d-flex mt-3">Password</div>
-                                        <input id="password" type="password" class="mt-0 inputLogin @error('password') is-invalid @enderror" placeholder="Input your password" name="password" required autocomplete="current-password">
-
-                                        @error('password')
-                                        <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <div class="justify-content-start d-flex mt-3">Confirm Password</div>
-                                    <input id="password-confirm" type="password" class="mt-0 inputLogin" name="password_confirmation" placeholder="Confirm your password" required autocomplete="new-password">
-                                </div>
-
-
-                                <div class="mb-0 mt-5">
-                                    <div>
-                                        <button type="submit" class="btn w-100 button1 rounded-pill mb-2">
-                                            {{ __('Register') }}
-                                        </button>
-                                        <div>
-                                            Already have an account? <a href="{{ route('login') }}" style="text-decoration:none; color: lightseagreen"> Login here </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                        <div class="col-lg-7 col-md-12 backgroundLogin centerItem">
-                            <img class="d-block" src="{{ asset('storage/Logo.png') }}" style="height: 8vw">
-                        </div>
+                        @error('name')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                        @enderror
                     </div>
-                </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Alamat Email</label>
+                        <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" placeholder="nama@email.com" value="{{ old('email') }}" required autocomplete="email">
+
+                        @error('email')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Nomor Telepon</label>
+                        <input id="phone" class="form-control @error('phone') is-invalid @enderror" name="phone" placeholder="Masukkan nomor telepon" value="{{ old('phone') }}" required autocomplete="tel">
+
+                        @error('phone')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="role_id" class="form-label">Daftar Sebagai</label>
+                        <select class="form-select" id="role_id" name="role_id">
+                            <option value="2">Donatur</option>
+                            <option value="3">Yayasan</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Kata Sandi</label>
+                        <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" placeholder="Minimal 8 karakter" name="password" required autocomplete="new-password">
+
+                        @error('password')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                        @enderror
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password-confirm" class="form-label">Konfirmasi Kata Sandi</label>
+                        <input id="password-confirm" type="password" class="form-control" name="password_confirmation" placeholder="Ulangi kata sandi" required autocomplete="new-password">
+                    </div>
+
+                    <button type="submit" class="btn w-100 button1 mb-3">Daftar</button>
+                    <p class="pd-auth-switch">Sudah punya akun? <a href="{{ route('login') }}">Masuk di sini</a></p>
+                </form>
             </div>
         </div>
-    </div>
+    </section>
 @endsection

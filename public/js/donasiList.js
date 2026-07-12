@@ -8,8 +8,8 @@ $(document).ready(function (){
     });
 
     appendSearchText();
-    checkURL();
-    urlCategory();
+    if (typeof checkURL === 'function') checkURL();
+    if (typeof urlCategory === 'function') urlCategory();
 
 });
 
@@ -42,7 +42,7 @@ function getUrlParameter(sParam) {
 
 function searchBusiness(){
     let searchText = $('#searchBusinessText').val();
-    let url = window.location.origin + "/donasi";
+    let url = window.location.origin + "/yayasan";
     let modified = '?search=' + searchText;
 
     if(searchText==""){

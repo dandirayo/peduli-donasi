@@ -1,0 +1,331 @@
+PANDUAN RUN PROJECT PEDULI DONASI
+=================================
+
+Nama project : Peduli Donasi
+Framework    : Laravel 8
+Tipe app     : Web app monolith Laravel + Blade + jQuery/Bootstrap
+Database     : MySQL/MariaDB
+
+
+1. APLIKASI YANG DIBUTUHKAN
+---------------------------
+
+Wajib:
+1. PHP
+   - Requirement project: PHP ^7.3 atau ^8.0
+   - Versi yang sudah dites di komputer ini: PHP 8.0.30 dari XAMPP
+   - Path lokal yang dipakai: C:\xampp\php\php.exe
+
+2. MySQL/MariaDB
+   - Bisa pakai MySQL dari XAMPP.
+   - Versi yang sudah dites di komputer ini:
+     MariaDB 10.4.32, via C:\xampp\mysql\bin\mysql.exe
+
+3. Composer
+   - Dipakai untuk install dependency Laravel ke folder vendor.
+   - Disarankan install Composer 2.x secara global.
+   - Saat dites, Composer global belum ada di PATH, jadi install dependency dilakukan memakai composer.phar sementara.
+
+4. Browser
+   - Chrome, Edge, Firefox, atau browser modern lain.
+
+Opsional tapi disarankan:
+1. Node.js dan npm
+   - Dipakai kalau ingin compile asset frontend dengan Laravel Mix.
+   - Versi yang terdeteksi di komputer ini:
+     Node.js v24.18.0
+     npm 11.16.0
+   - Catatan: asset public sudah ada di repo, jadi app bisa dibuka tanpa npm install selama tidak mengubah asset frontend.
+
+2. Git
+   - Untuk clone/pull/push source code.
+
+3. Kurir Simulator
+   - Dibutuhkan oleh fitur submit donasi/resi.
+   - Project ini memanggil API kurir melalui env KURIR_SIMULATOR_URL.
+   - Default lokal yang disarankan: http://127.0.0.1:8001
+   - Kalau service ini belum jalan, halaman app tetap bisa dibuka, tapi submit donasi yang membuat/cek resi bisa gagal.
+
+Alternatif:
+1. Docker
+   - Repo punya Dockerfile dan docker-compose.yml untuk PHP-FPM + nginx.
+   - Tapi docker-compose.yml belum menyediakan service database, jadi MySQL/MariaDB tetap perlu disiapkan terpisah.
+
+
+2. VERSI DEPENDENCY PROJECT
+---------------------------
+
+Backend/PHP:
+- Laravel Framework : 8.83.27
+- laravel/ui        : 3.4.6
+- laravel/sanctum   : 2.15.1
+- guzzlehttp/guzzle : 7.5.0
+- fruitcake/cors    : 2.2.0
+- PHPUnit           : 9.5.28
+
+Frontend dari package.json:
+- Laravel Mix       : ^6.0.6
+- Bootstrap         : ^5.1.3
+- Axios             : ^0.21
+- Lodash            : ^4.17.19
+- Sass              : ^1.32.11
+- Sass Loader       : ^11.0.1
+- PostCSS           : ^8.1.14
+
+PHP extension yang dibutuhkan/terpakai:
+- bcmath
+- ctype
+- curl
+- dom/xml
+- fileinfo
+- json
+- mbstring
+- openssl
+- pdo_mysql
+- tokenizer
+- zip
+- gd
+
+
+3. SETUP AWAL
+-------------
+
+Buka terminal di folder project:
+
+cd C:\Users\ASUS\Documents\Codex\peduli-donasi
+
+Kalau php sudah ada di PATH, command bisa memakai php langsung.
+Kalau memakai XAMPP seperti komputer ini, gunakan:
+
+C:\xampp\php\php.exe
+
+
+4. INSTALL DEPENDENCY PHP
+-------------------------
+
+Jika Composer sudah terinstall global:
+
+composer install
+
+Jika Composer belum ada di PATH, bisa pakai composer.phar sementara:
+
+Invoke-WebRequest -Uri "https://getcomposer.org/download/latest-stable/composer.phar" -OutFile "composer.phar"
+C:\xampp\php\php.exe composer.phar install
+
+Setelah selesai, file composer.phar boleh dihapus karena hanya alat install sementara.
+
+
+5. SETUP FILE .env
+------------------
+
+Copy file env contoh:
+
+copy .env.example .env
+
+Isi minimal yang perlu dicek:
+
+APP_NAME="Peduli Donasi"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=peduli_donasi
+DB_USERNAME=root
+DB_PASSWORD=
+
+KURIR_SIMULATOR_URL=http://127.0.0.1:8001
+
+Generate APP_KEY:
+
+C:\xampp\php\php.exe artisan key:generate
+
+
+6. SETUP DATABASE
+-----------------
+
+Pastikan MySQL/MariaDB sudah running.
+Kalau memakai XAMPP, bisa start MySQL dari XAMPP Control Panel.
+
+Buat database:
+
+C:\xampp\mysql\bin\mysql.exe --user=root --execute="CREATE DATABASE IF NOT EXISTS peduli_donasi CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+Jalankan migration dan seeder:
+
+C:\xampp\php\php.exe artisan migrate --seed
+
+Kalau ingin reset ulang database dari nol:
+
+C:\xampp\php\php.exe artisan migrate:fresh --seed
+
+
+7. STORAGE LINK
+---------------
+
+Project menyimpan gambar/file upload di storage/app/public.
+Agar bisa diakses browser, jalankan:
+
+C:\xampp\php\php.exe artisan storage:link
+
+
+8. COMPILE ASSET FRONTEND, OPSIONAL
+-----------------------------------
+
+Langkah ini hanya perlu kalau mengubah file di resources/js atau resources/sass.
+Kalau hanya ingin menjalankan app, asset public sudah tersedia.
+
+Install dependency JS:
+
+npm install
+
+Compile mode development:
+
+npm run dev
+
+Compile mode production:
+
+npm run prod
+
+Catatan PowerShell:
+Jika npm terkena error "running scripts is disabled", pakai:
+
+npm.cmd install
+npm.cmd run dev
+
+
+9. RUN SERVER LOKAL
+-------------------
+
+Jalankan Laravel dev server:
+
+C:\xampp\php\php.exe artisan serve --host=127.0.0.1 --port=8000
+
+Buka di browser:
+
+http://127.0.0.1:8000
+
+Route yang bisa dicek:
+
+http://127.0.0.1:8000/
+http://127.0.0.1:8000/login
+http://127.0.0.1:8000/yayasan
+http://127.0.0.1:8000/artikel
+http://127.0.0.1:8000/forum
+http://127.0.0.1:8000/faq
+
+
+10. AKUN DEFAULT DARI SEEDER
+----------------------------
+
+Admin:
+Email    : admin@pedulidonasi.com
+Password : admin
+
+Donatur:
+Email    : donatur@pedulidonasi.com
+Password : donatur
+
+Yayasan:
+Email    : yayasan1@pedulidonasi.com
+Password : yayasan
+
+Akun yayasan lain juga tersedia:
+- yayasan2@pedulidonasi.com
+- yayasan3@pedulidonasi.com
+- sampai yayasan12@pedulidonasi.com
+
+Password semua akun yayasan seed:
+
+yayasan
+
+
+11. CARA STOP SERVER
+--------------------
+
+Kalau server dijalankan di terminal biasa, tekan:
+
+CTRL + C
+
+Kalau server berjalan sebagai background process di port 8000, cek PID:
+
+Get-NetTCPConnection -LocalPort 8000 -State Listen
+
+Lalu stop process sesuai OwningProcess:
+
+Stop-Process -Id <PID>
+
+
+12. TROUBLESHOOTING
+-------------------
+
+Masalah: php tidak dikenali
+Solusi :
+- Pakai path lengkap C:\xampp\php\php.exe
+- Atau tambahkan C:\xampp\php ke PATH Windows.
+
+Masalah: composer tidak dikenali
+Solusi :
+- Install Composer for Windows.
+- Atau pakai composer.phar sementara seperti di langkah install dependency.
+
+Masalah: database connection refused
+Solusi :
+- Pastikan MySQL/MariaDB sudah running.
+- Cek DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD di .env.
+
+Masalah: table tidak ditemukan
+Solusi :
+- Jalankan C:\xampp\php\php.exe artisan migrate --seed
+
+Masalah: gambar upload tidak muncul
+Solusi :
+- Jalankan C:\xampp\php\php.exe artisan storage:link
+
+Masalah: submit donasi gagal karena resi/kurir
+Solusi :
+- Pastikan service Kurir Simulator berjalan.
+- Pastikan KURIR_SIMULATOR_URL di .env benar.
+
+Masalah: npm error di PowerShell
+Solusi :
+- Pakai npm.cmd, contoh: npm.cmd install
+
+
+13. CATATAN STRUKTUR PROJECT
+----------------------------
+
+Route utama:
+- routes/web.php
+
+Controller utama:
+- app/Http/Controllers/YayasanController.php
+- app/Http/Controllers/ApprovalController.php
+- app/Http/Controllers/AdminController.php
+- app/Http/Controllers/ProfileController.php
+- app/Http/Controllers/DiscussionController.php
+- app/Http/Controllers/ArticleController.php
+
+Model utama:
+- app/Models/User.php
+- app/Models/Yayasan.php
+- app/Models/Donation.php
+- app/Models/ApprovalYayasan.php
+- app/Models/Article.php
+- app/Models/Discussion.php
+
+View Blade:
+- resources/views
+
+Asset public:
+- public/css
+- public/js
+- public/storage
+
+Database:
+- database/migrations
+- database/seeders
+- database/PeduliDonasi_Dev.sql
+

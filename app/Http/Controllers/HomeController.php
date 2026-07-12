@@ -2,21 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
+use App\Models\Faq;
+use App\Models\KategoriDonasi;
 use App\Models\Yayasan;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-//        $this->middleware('auth');
-    }
-
     /**
      * Show the application dashboard.
      *
@@ -35,7 +28,10 @@ class HomeController extends Controller
         ])->take(6)->get();
 
         return view('home', [
-            'yayasan' => $yayasan
+            'yayasan' => $yayasan,
+            'articles' => Article::with('user')->latest()->take(3)->get(),
+            'faqs' => Faq::take(5)->get(),
+            'kategoriDonasi' => KategoriDonasi::take(8)->get(),
         ]);
     }
 }

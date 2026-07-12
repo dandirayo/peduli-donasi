@@ -139,10 +139,10 @@
                             contentType: false,
                             processData: false,
                             success: (data) => {
-                                let swalTitle = 'Gagal Menyetujui Registerasi Yayasan';
+                                let swalTitle = 'Gagal Menyetujui Registrasi Yayasan';
                                 let swalIcon = 'error'
                                 if(data.success) {
-                                    swalTitle = 'Berhasil Menyetujui Registerasi Yayasan';
+                                    swalTitle = 'Berhasil Menyetujui Registrasi Yayasan';
                                     swalIcon = 'success';
                                 }
 

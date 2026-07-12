@@ -91,7 +91,6 @@ Route::middleware('role:admin')->prefix('admin')->group(function() {
     Route::prefix('/yayasan')->group(function() {
         Route::get('/', [ApprovalController::class, 'showYayasan'])->name('adminViewYayasan');
         Route::post('/approve', [ApprovalController::class, 'approveYayasan'])->name('approveYayasan');
-//        Route::post('/disapprove', [ApprovalController::class, 'disapproveCompany'])->name('disapproveCompany');
     });
 
     Route::prefix('/artikel')->group(function() {
@@ -104,6 +103,6 @@ Route::middleware('role:admin')->prefix('admin')->group(function() {
     });
 });
 
-Route::post('/changePassword', [ProfileController::class, 'changePassword'])->name('changePassword');
+Route::middleware('auth')->post('/changePassword', [ProfileController::class, 'changePassword'])->name('changePassword');
 
 Auth::routes();

@@ -6,16 +6,19 @@
 
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="Peduli Donasi adalah platform donasi barang yang mempertemukan donatur dengan yayasan tepercaya.">
+    <meta name="theme-color" content="#168C5B">
+    <meta property="og:title" content="{{ config('app.name', 'Peduli Donasi') }}">
+    <meta property="og:description" content="Donasikan barang layak pakai kepada yayasan yang membutuhkan.">
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>@yield('title', config('app.name', 'Peduli Donasi'))</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
 
     <!-- Scripts -->
     <script src="{{ asset('js/app.js') }}" defer></script>
     <script src="{{ asset('js/script.js') }}" defer></script>
     <script src="{{ asset('js/owl.carousel.js') }}" defer></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
 
     @yield('topScript')
 
@@ -24,17 +27,12 @@
 
     <!-- Fonts -->
     <link rel="dns-prefetch" href="//fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css?family=Nunito" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <!--  Font Awesome cdn -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
-
-    <!-- UIkit CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.14.3/dist/css/uikit.min.css" />
-
-    <!-- UIkit JS -->
-    <script src="https://cdn.jsdelivr.net/npm/uikit@3.14.3/dist/js/uikit.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/uikit@3.14.3/dist/js/uikit-icons.min.js"></script>
 
     {{--   AOS --}}
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
@@ -49,14 +47,12 @@
 </head>
 <body>
 <div id="app">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-
-    <nav class="navbar navbar-expand-md sticky-top">
+    <nav class="navbar navbar-expand-md navbar-light sticky-top site-navbar">
         <div class="container">
             <a class="navbar-brand" href="{{ url('/') }}">
-                <img id="logoNav" class="d-block" src="{{ asset('storage/LogoGreen.png') }}" style="height: 50px">
+                <img id="logoNav" class="d-block" src="{{ asset('storage/LogoGreen.png') }}" alt="Peduli Donasi" style="height: 50px">
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="{{ __('Toggle navigation') }}">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Buka navigasi">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -65,10 +61,10 @@
                 @if(Auth::user() !== null && Auth::user()->role_id == 1)
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ route('adminHome') }}">Yayasan List</a>
+                            <a class="nav-link" href="{{ route('adminHome') }}">Data Yayasan</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ route('adminArticleHome') }}">Artikel List</a>
+                            <a class="nav-link" href="{{ route('adminArticleHome') }}">Data Artikel</a>
                         </li>
                     </ul>
                 @else
@@ -94,13 +90,13 @@
                     @guest
                         @if (Route::has('login'))
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ route('login') }}">{{ __('Login') }}</a>
+                                <a class="nav-link" href="{{ route('login') }}">Masuk</a>
                             </li>
                         @endif
 
                         @if (Route::has('register'))
                             <li class="nav-item">
-                                <a class="nav-link" href="{{ route('register') }}">{{ __('Register') }}</a>
+                                <a class="nav-link" href="{{ route('register') }}">Daftar</a>
                             </li>
                         @endif
                     @else
@@ -112,7 +108,7 @@
                             <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                                 @if(Auth::user()->role_id==2)
                                     <a class="dropdown-item" href="{{ route('profileDonatur')  }}">
-                                        User Profile
+                                        Profil Donatur
                                     </a>
                                 @elseif(Auth::user()->role_id==3)
                                     @if(\App\Models\Yayasan::where('user_id', Auth::user()->id)->first() === null)
@@ -121,19 +117,19 @@
                                         </a>
                                     @else
                                         <a class="dropdown-item" href="{{ route('profileYayasan')  }}">
-                                            Yayasan Profile
+                                            Profil Yayasan
                                         </a>
                                     @endif
                                 @endif
                                 @auth()
-                                    <a class="dropdown-item" data-toggle="modal" data-target="#editPasswordModal">
-                                        Change Password
+                                    <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#editPasswordModal">
+                                        Ubah Kata Sandi
                                     </a>
                                 @endauth
                                 <a class="dropdown-item" href="{{ route('logout') }}"
                                    onclick="event.preventDefault();
                                                      document.getElementById('logout-form').submit();">
-                                    {{ __('Logout') }}
+                                    Keluar
                                 </a>
 
                                 <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
@@ -148,22 +144,7 @@
 
                             <div class="dropdown-menu dropdown-menu-end" style="width: max-content; max-height: 400px; min-height: max-content; overflow-y: auto" aria-labelledby="navbarDropdown">
                                 <div class="p-3">
-                                    @for($i=0;$i<3;$i++)
-                                        <div>
-                                            <div>
-                                                You just donated $3 to Yayasan Suka Maju
-                                            </div>
-
-                                            <div class="fw-light" style="font-size: 10px; color:  grey">
-                                                12 minutes ago
-                                            </div>
-
-                                            {{--                                            ganti ke i < length-1--}}
-                                            @if($i<2)
-                                                <hr>
-                                            @endif
-                                        </div>
-                                    @endfor
+                                    <div class="text-muted">Belum ada notifikasi.</div>
                                 </div>
                             </div>
                         </li>
@@ -177,23 +158,19 @@
         @yield('content')
     </main>
 
-    <!-- Site footer -->
     <footer class="site-footer">
-
         <hr>
         <div class="container">
             <div class="row">
                 <div class="col-md-8 col-sm-6 col-xs-12">
-                    <p class="copyright-text">Copyright &copy; 2022 All Rights Reserved by Donation App
-                    </p>
+                    <p class="copyright-text">&copy; {{ date('Y') }} Peduli Donasi. Platform donasi barang untuk menghubungkan donatur dan yayasan.</p>
                 </div>
 
                 <div class="col-md-4 col-sm-6 col-xs-12">
                     <ul class="social-icons">
-                        <li><a class="facebook" href="#"><i class="fa-brands fa-facebook-f"></i></a></li>
-                        <li><a class="twitter" href="#"><i class="fa-brands fa-twitter"></i></a></li>
-                        <li><a class="dribbble" href="#"><i class="fa-brands fa-dribbble"></i></a></li>
-                        <li><a class="linkedin" href="#"><i class="fa-brands fa-linkedin"></i></a></li>
+                        <li><a href="{{ route('yayasanList') }}" aria-label="Lihat yayasan"><i class="fa-solid fa-hand-holding-heart"></i></a></li>
+                        <li><a href="{{ route('artikelList') }}" aria-label="Baca artikel"><i class="fa-solid fa-newspaper"></i></a></li>
+                        <li><a href="{{ route('faq') }}" aria-label="Buka FAQ"><i class="fa-solid fa-circle-question"></i></a></li>
                     </ul>
                 </div>
             </div>
@@ -201,46 +178,43 @@
     </footer>
 
     @auth()
-        <!-- Modal Edit Password -->
-        <div class="modal fade" id="editPasswordModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal fade" id="editPasswordModal" tabindex="-1" aria-labelledby="editPasswordModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="exampleModalLongTitle">Change Password</h5>
-
-
-                        <i class="fa-solid fa-xmark close pointer-event"  data-dismiss="modal"></i>
+                        <h5 class="modal-title" id="editPasswordModalLabel">Ubah Kata Sandi</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
                     <div class="modal-body">
                         <form id="formInputChangePassword" class="p-3">
                             @csrf
                             <div class="form-group">
-                                <label for="exampleFormControlTextarea1">Old Password</label>
-                                <input class="form-control" name="password" type="password"  id="password" placeholder="Old Password" required>
+                                <label for="password">Kata sandi lama</label>
+                                <input class="form-control" name="password" type="password"  id="password" placeholder="Kata sandi lama" required>
                                 <span id="error-password" class="invalid-feedback" role="alert" style="display: none">
                                     <strong></strong>
                                 </span>
                             </div>
 
                             <div class="form-group pt-3">
-                                <label for="exampleFormControlTextarea1">New Password</label>
-                                <input class="form-control" name="new_password" type="password" placeholder="New Password" required>
+                                <label for="new_password">Kata sandi baru</label>
+                                <input class="form-control" id="new_password" name="new_password" type="password" placeholder="Kata sandi baru" required>
                                 <span id="error-new_password" class="invalid-feedback" role="alert" style="display: none">
                                     <strong></strong>
                                 </span>
                             </div>
 
                             <div class="form-group pt-3">
-                                <label for="exampleFormControlTextarea1">Confirm Password</label>
-                                <input class="form-control" name="new_password_confirmation" type="password"  id="password-confirm" placeholder="Confirm Password" required>
+                                <label for="password-confirm">Konfirmasi kata sandi baru</label>
+                                <input class="form-control" name="new_password_confirmation" type="password"  id="password-confirm" placeholder="Konfirmasi kata sandi baru" required>
                                 <span id="error-new_password_confirmation" class="invalid-feedback" role="alert" style="display: none">
                                     <strong></strong>
                                 </span>
                             </div>
 
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                                <button type="submit" form="formInputChangePassword" class="btn button1">Change Password</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" form="formInputChangePassword" class="btn button1">Simpan Kata Sandi</button>
                             </div>
                         </form>
                     </div>
@@ -273,10 +247,10 @@
                         contentType: false,
                         processData: false,
                         success: (data) => {
-                            let swalTitle = 'Change Password Failed';
+                            let swalTitle = 'Gagal Mengubah Kata Sandi';
                             let swalIcon = 'error'
                             if(data.success) {
-                                swalTitle = 'Change Password Success';
+                                swalTitle = 'Kata Sandi Berhasil Diubah';
                                 swalIcon = 'success';
                             }
 

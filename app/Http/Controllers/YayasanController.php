@@ -2,20 +2,35 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DeleteYayasanActivityRequest;
+use App\Http\Requests\DeleteYayasanProgramRequest;
+use App\Http\Requests\StoreDonationRequest;
+use App\Http\Requests\StoreYayasanActivityRequest;
+use App\Http\Requests\StoreYayasanProgramRequest;
+use App\Http\Requests\UpdateDonationStatusRequest;
+use App\Http\Requests\UpdateYayasanAboutRequest;
+use App\Http\Requests\UpdateYayasanActivityRequest;
+use App\Http\Requests\UpdateYayasanContactRequest;
+use App\Http\Requests\UpdateYayasanInfoRequest;
+use App\Http\Requests\UpdateYayasanProgramRequest;
 use App\Models\ActivityYayasan;
 use App\Models\Donation;
 use App\Models\ProgramYayasan;
 use App\Models\Yayasan;
+use App\Services\KurirSimulatorService;
 use App\Utils\PeduliDonasiConstants;
-use App\Utils\ResiIntegration;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 
 class YayasanController extends Controller
 {
-    public function __construct()
+    private $kurirSimulatorService;
+
+    public function __construct(KurirSimulatorService $kurirSimulatorService)
     {
-//        $this->middleware('auth');
+        $this->kurirSimulatorService = $kurirSimulatorService;
     }
 
     public function index(Request $request)
@@ -27,8 +42,6 @@ class YayasanController extends Controller
             },
             'kategoriDonasiYayasan.kategoriDonasi'
         ])->filter($request->only(['search']));
-
-//        $yayasan = $yayasan->whereHas('kategoriDonasiYayasan');
 
         return view('yayasanList', [
             'yayasan' => $yayasan->paginate(6)->withQueryString()
@@ -49,84 +62,61 @@ class YayasanController extends Controller
         ])->find($id);
         if($yayasan === null) abort(404);
 
-//        dd($yayasan->programYayasan->count());
-
         return view('yayasanDetail', [
             'yayasan' => $yayasan
         ]);
     }
 
-    public function donateYayasan(Request $request)
+    public function donateYayasan(StoreDonationRequest $request)
     {
-//        dd($request);
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::DONASI_GAGAL;
 
         if($request->user() === null) $retMessage = PeduliDonasiConstants::LOGIN_DAHULU;
         else {
-            $validatedData = $request->validate([
-                'yayasan_id' => ['required'],
-                'nama_pengirim' => ['required', 'string', 'max:255'],
-                'alamat_pengirim' => ['required', 'string', 'max:255'],
-                'no_tlp_pengirim' => ['required', 'string', 'max:14', 'min:8'],
-                'tujuan_donasi' => ['required', 'string', 'max:255'],
-                'kondisi_barang' => ['required', 'string', 'max:255'],
-                'jumlah_barang' => ['required', 'numeric', 'min:1'],
-                'deskripsi_barang' => ['required', 'string', 'max:255'],
-                'image1' => ['required', 'mimetypes:image/jpeg,image/png', 'max:4096'],
-                'image2' => ['mimetypes:image/jpeg,image/png', 'max:4096'],
-                'image3' => ['mimetypes:image/jpeg,image/png', 'max:4096'],
-            ]);
+            $validatedData = $request->validated();
 
             $validatedData['user_id'] = $request->user()->id;
             $validatedData['nama_kurir'] = null;
             $validatedData['resi_kurir'] = null;
             $validatedData['status'] = PeduliDonasiConstants::DONASI_STATUS_MENUNGGU_RESSI;
 
-//            dd($validatedData);
-
             $yayasan = Yayasan::find($validatedData['yayasan_id']);
             if($yayasan === null) $retMessage = PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN;
             else {
-                $validatedData['image1'] = $request->file('image1')->store('images/donations');
+                $validatedData['image1'] = $request->file('image1')->store('images/donations', 'public');
                 if($request->image2 === null) $validatedData['image2'] = null;
-                else $validatedData['image2'] = $request->file('image2')->store('images/donations');
+                else $validatedData['image2'] = $request->file('image2')->store('images/donations', 'public');
                 if($request->image3 === null) $validatedData['image3'] = null;
-                else $validatedData['image3'] = $request->file('image3')->store('images/donations');
+                else $validatedData['image3'] = $request->file('image3')->store('images/donations', 'public');
 
                 try {
-                    $newDonation = Donation::create($validatedData);
-                    if($newDonation) {
+                    DB::transaction(function () use ($validatedData, $yayasan, &$retSuccess, &$retMessage) {
+                        $newDonation = Donation::create($validatedData);
+                        if(!$newDonation) return;
 
-                        try {
-                            $kurirUrl = config('app.kurir_sim_url');
-                            $apiSuffix = '/api/resi';
-
-                            $fullUrl = $kurirUrl . $apiSuffix;
-
-                            $response = Http::post($fullUrl, [
-                                'nama_pengirim' => $newDonation->nama_pengirim,
-                                'alamat_pengirim' => $newDonation->alamat_pengirim,
-                                'nama_penerima' => $yayasan->name,
-                                'alamat_penerima' => $yayasan->address
-                            ]);
-
-                            $responseObj = $response->object();
-
-                            $newDonation->resi_kurir = $responseObj->data->resi;
-                            $newDonation->status = $responseObj->data->status;
-                            $newDonation->nama_kurir = 'Kurir Simulator';
+                        $shipment = $this->kurirSimulatorService->createShipment($newDonation, $yayasan);
+                        if($shipment['success']) {
+                            $newDonation->resi_kurir = $shipment['resi'];
+                            $newDonation->status = $shipment['status'];
+                            $newDonation->nama_kurir = $shipment['nama_kurir'];
                             $newDonation->save();
 
-                            $retSuccess = true;
                             $retMessage = PeduliDonasiConstants::DONASI_BERHASIL;
-                        } catch (\Exception $e) {
-                            $retMessage = $e->getMessage();
+                        } else {
+                            $newDonation->status = PeduliDonasiConstants::DONASI_STATUS_KURIR_PENDING;
+                            $newDonation->save();
+
+                            $retMessage = PeduliDonasiConstants::DONASI_BERHASIL_KURIR_PENDING;
                         }
 
-                        // TODO notifikasi
-                    }
-                } catch (\Exception $e) {
+                        $retSuccess = true;
+                    });
+                } catch (\Throwable $e) {
+                    Log::error('Gagal menyimpan donasi.', [
+                        'message' => $e->getMessage(),
+                    ]);
+
                     $retMessage = PeduliDonasiConstants::DONASI_GAGAL_INSERT_DATA_DONASI;
                 }
             }
@@ -138,23 +128,27 @@ class YayasanController extends Controller
         ];
     }
 
-    public function donateYayasanUpdateStatus(Request $request)
+    public function donateYayasanUpdateStatus(UpdateDonationStatusRequest $request)
     {
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::DONASI_TIDAK_DITEMUKAN;
 
-        if($request->user() === null) $retMessage = PeduliDonasiConstants::LOGIN_DAHULU;
+        if($request->user() === null) {
+            return [
+                'success' => false,
+                'message' => PeduliDonasiConstants::LOGIN_DAHULU
+            ];
+        }
 
-        $validatedData = $request->validate([
-            'donation_id' => ['required']
-        ]);
+        $validatedData = $request->validated();
 
         $donation = Donation::with(['user'])->find($validatedData['donation_id']);
         if($donation) {
-            if($donation->user->id !== $request->user()->id) $retMessage = PeduliDonasiConstants::DONASI_BUKAN_MILIKMU;
-            else if($donation->status === PeduliDonasiConstants::DONASI_STATUS_MENUNGGU_RESSI) return $this->donateYayasanResiSubmission($request);
+            if(!Gate::forUser($request->user())->allows('update', $donation)) $retMessage = PeduliDonasiConstants::DONASI_BUKAN_MILIKMU;
+            else if($this->isWaitingForResi($donation->status)) return $this->donateYayasanResiSubmission($request, $donation);
             else if($donation->status === PeduliDonasiConstants::DONASI_STATUS_MENUNGGU_PICKUP) {
                 $donation->status = PeduliDonasiConstants::DONASI_STATUS_SEDANG_DALAM_PENGIRIMAN;
+                $donation->save();
                 $retSuccess = true;
                 $retMessage = PeduliDonasiConstants::DONASI_STATUS_UPDATE_BERHASIL;
             }
@@ -166,18 +160,19 @@ class YayasanController extends Controller
         ];
     }
 
-    private function donateYayasanResiSubmission(Request $request)
+    private function donateYayasanResiSubmission(UpdateDonationStatusRequest $request, Donation $donation)
     {
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::DONASI_INPUT_RESI_GAGAL;
 
-        $validatedData = $request->validate([
-            'donation_id' => ['required'],
-            'nama_kurir' => ['required', 'string', 'max:255'],
-            'resi_kurir' => ['required', 'string', 'max:255'],
-        ]);
+        $validatedData = $request->validated();
 
-        $donation = Donation::with(['user'])->find($validatedData['donation_id']);
+        if(!Gate::forUser($request->user())->allows('update', $donation)) {
+            return [
+                'success' => false,
+                'message' => PeduliDonasiConstants::DONASI_BUKAN_MILIKMU
+            ];
+        }
 
         try {
             $donation->nama_kurir = $validatedData['nama_kurir'];
@@ -188,7 +183,10 @@ class YayasanController extends Controller
             $retSuccess = true;
             $retMessage = PeduliDonasiConstants::DONASI_INPUT_RESI_BERHASIL;
         } catch (\Exception $e) {
-
+            Log::warning('Gagal menyimpan resi donasi.', [
+                'donation_id' => $validatedData['donation_id'],
+                'message' => $e->getMessage(),
+            ]);
         }
 
 
@@ -215,26 +213,21 @@ class YayasanController extends Controller
         ]);
     }
 
-    public function updateProfileYayasan(Request $request)
+    public function updateProfileYayasan(UpdateYayasanInfoRequest $request)
     {
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::PROFILE_YAYASAN_UPDATE_GAGAL;
 
         if($request->user() === null) $retMessage = PeduliDonasiConstants::LOGIN_DAHULU;
         else {
-            $validatedData = $request->validate([
-                'logo' => ['mimetypes:image/jpeg,image/png', 'max:4096'],
-                'name' => ['required', 'string', 'max:255'],
-            ]);
+            $validatedData = $request->validated();
 
-            $validatedData['yayasan_id'] = $request->yayasan_id;
-
-            $yayasan = Yayasan::find($validatedData['yayasan_id']);
+            $yayasan = $this->getOwnedYayasan($request, $validatedData['yayasan_id']);
             if($yayasan === null) $retMessage = PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN;
             else {
                 try {
                     if($request->logo === null) $validatedData['logo'] = $yayasan->logo;
-                    else $validatedData['logo'] = $request->file('logo')->store('logo');
+                    else $validatedData['logo'] = $request->file('logo')->store('logo', 'public');
 
                     $yayasan->logo = $validatedData['logo'];
                     $yayasan->name = $validatedData['name'];
@@ -243,7 +236,12 @@ class YayasanController extends Controller
                     $retSuccess = true;
                     $retMessage = PeduliDonasiConstants::PROFILE_YAYASAN_UPDATE_BERHASIL;
                 } catch (\Exception $e) {
-                    $retMessage = $e->getMessage();
+                    Log::warning('Gagal memperbarui info yayasan.', [
+                        'yayasan_id' => $validatedData['yayasan_id'],
+                        'message' => $e->getMessage(),
+                    ]);
+
+                    $retMessage = PeduliDonasiConstants::PROFILE_YAYASAN_UPDATE_GAGAL_INSERT;
                 }
             }
         }
@@ -254,20 +252,16 @@ class YayasanController extends Controller
         ];
     }
 
-    public function updateProfileYayasanAbout(Request $request)
+    public function updateProfileYayasanAbout(UpdateYayasanAboutRequest $request)
     {
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::PROFILE_YAYASAN_UPDATE_GAGAL;
 
         if($request->user() === null) $retMessage = PeduliDonasiConstants::LOGIN_DAHULU;
         else {
-            $validatedData = $request->validate([
-                'description' => ['required', 'string', 'max:255'],
-            ]);
+            $validatedData = $request->validated();
 
-            $validatedData['yayasan_id'] = $request->yayasan_id;
-
-            $yayasan = Yayasan::find($validatedData['yayasan_id']);
+            $yayasan = $this->getOwnedYayasan($request, $validatedData['yayasan_id']);
             if($yayasan === null) $retMessage = PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN;
             else {
                 try {
@@ -288,24 +282,16 @@ class YayasanController extends Controller
         ];
     }
 
-    public function updateProfileYayasanContact(Request $request)
+    public function updateProfileYayasanContact(UpdateYayasanContactRequest $request)
     {
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::PROFILE_YAYASAN_UPDATE_GAGAL;
 
         if($request->user() === null) $retMessage = PeduliDonasiConstants::LOGIN_DAHULU;
         else {
-            $validatedData = $request->validate([
-                'address' => ['required', 'string', 'max:255'],
-                'contact' => ['required', 'string', 'max:255'],
-                'bank_name' => ['required', 'string', 'max:255'],
-                'bank_number' => ['required', 'string', 'max:255'],
-                'bank_owner' => ['required', 'string', 'max:255'],
-            ]);
+            $validatedData = $request->validated();
 
-            $validatedData['yayasan_id'] = $request->yayasan_id;
-
-            $yayasan = Yayasan::find($validatedData['yayasan_id']);
+            $yayasan = $this->getOwnedYayasan($request, $validatedData['yayasan_id']);
             if($yayasan === null) $retMessage = PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN;
             else {
                 try {
@@ -330,25 +316,21 @@ class YayasanController extends Controller
         ];
     }
 
-    public function storeProgramYayasan(Request $request)
+    public function storeProgramYayasan(StoreYayasanProgramRequest $request)
     {
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::PROFILE_YAYASAN_PROGRAM_STORE_GAGAL;
 
         if($request->user() === null) $retMessage = PeduliDonasiConstants::LOGIN_DAHULU;
         else {
-            $validatedData = $request->validate([
-                'image' => ['required', 'mimetypes:image/jpeg,image/png', 'max:4096'],
-                'title' => ['required', 'string', 'max:255'],
-                'description' => ['required', 'string', 'max:255'],
-                'yayasan_id' => ['required', 'string', 'max:255'],
-            ]);
+            $validatedData = $request->validated();
 
-            $yayasan = Yayasan::find($validatedData['yayasan_id']);
+            $yayasan = $this->getOwnedYayasan($request, $validatedData['yayasan_id']);
             if($yayasan === null) $retMessage = PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN;
             else {
                 try {
-                    $validatedData['image'] = $request->file('image')->store('images/program');
+                    $validatedData['image'] = $request->file('image')->store('images/program', 'public');
+                    $validatedData['yayasan_id'] = $yayasan->id;
 
                     ProgramYayasan::create($validatedData);
 
@@ -366,31 +348,25 @@ class YayasanController extends Controller
         ];
     }
 
-    public function updateProgramYayasan(Request $request)
+    public function updateProgramYayasan(UpdateYayasanProgramRequest $request)
     {
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::PROFILE_YAYASAN_PROGRAM_UPDATE_GAGAL;
 
         if($request->user() === null) $retMessage = PeduliDonasiConstants::LOGIN_DAHULU;
         else {
-            $validatedData = $request->validate([
-                'image' => ['mimetypes:image/jpeg,image/png', 'max:4096'],
-                'title' => ['required', 'string', 'max:255'],
-                'description' => ['required', 'string', 'max:255'],
-                'id' => ['required', 'string', 'max:255'],
-                'yayasan_id' => ['required', 'string', 'max:255'],
-            ]);
+            $validatedData = $request->validated();
 
-            $yayasan = Yayasan::find($validatedData['yayasan_id']);
+            $yayasan = $this->getOwnedYayasan($request, $validatedData['yayasan_id']);
             if($yayasan === null) $retMessage = PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN;
             else {
-                $programYayasan = ProgramYayasan::find($validatedData['id']);
+                $programYayasan = $this->getOwnedProgram($yayasan, $validatedData['id']);
 
                 if($programYayasan === null) $retMessage = PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN;
                 else {
                     try {
                         if($request->image === null) $validatedData['image'] = $programYayasan->image;
-                        else $validatedData['image'] = $request->file('image')->store('images/program');
+                        else $validatedData['image'] = $request->file('image')->store('images/program', 'public');
 
                         $programYayasan->image = $validatedData['image'];
                         $programYayasan->title = $validatedData['title'];
@@ -413,22 +389,19 @@ class YayasanController extends Controller
         ];
     }
 
-    public function deleteProgramYayasan(Request $request)
+    public function deleteProgramYayasan(DeleteYayasanProgramRequest $request)
     {
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::PROFILE_YAYASAN_PROGRAM_DELETE_GAGAL;
 
         if($request->user() === null) $retMessage = PeduliDonasiConstants::LOGIN_DAHULU;
         else {
-            $validatedData = $request->validate([
-                'id' => ['required', 'string', 'max:255'],
-                'yayasan_id' => ['required', 'string', 'max:255'],
-            ]);
+            $validatedData = $request->validated();
 
-            $yayasan = Yayasan::find($validatedData['yayasan_id']);
+            $yayasan = $this->getOwnedYayasan($request, $validatedData['yayasan_id']);
             if($yayasan === null) $retMessage = PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN;
             else {
-                $programYayasan = ProgramYayasan::find($validatedData['id']);
+                $programYayasan = $this->getOwnedProgram($yayasan, $validatedData['id']);
 
                 if($programYayasan === null) $retMessage = PeduliDonasiConstants::PROGRAM_YAYASAN_TIDAK_DITEMUKAN;
                 else {
@@ -450,25 +423,21 @@ class YayasanController extends Controller
         ];
     }
 
-    public function storeActivityYayasan(Request $request)
+    public function storeActivityYayasan(StoreYayasanActivityRequest $request)
     {
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::PROFILE_YAYASAN_ACTIVITY_STORE_GAGAL;
 
         if($request->user() === null) $retMessage = PeduliDonasiConstants::LOGIN_DAHULU;
         else {
-            $validatedData = $request->validate([
-                'image' => ['required', 'mimetypes:image/jpeg,image/png', 'max:4096'],
-                'title' => ['required', 'string', 'max:255'],
-                'description' => ['required', 'string', 'max:255'],
-                'yayasan_id' => ['required', 'string', 'max:255'],
-            ]);
+            $validatedData = $request->validated();
 
-            $yayasan = Yayasan::find($validatedData['yayasan_id']);
+            $yayasan = $this->getOwnedYayasan($request, $validatedData['yayasan_id']);
             if($yayasan === null) $retMessage = PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN;
             else {
                 try {
-                    $validatedData['image'] = $request->file('image')->store('images/activity');
+                    $validatedData['image'] = $request->file('image')->store('images/activity', 'public');
+                    $validatedData['yayasan_id'] = $yayasan->id;
 
                     ActivityYayasan::create($validatedData);
 
@@ -486,31 +455,25 @@ class YayasanController extends Controller
         ];
     }
 
-    public function updateActivityYayasan(Request $request)
+    public function updateActivityYayasan(UpdateYayasanActivityRequest $request)
     {
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::PROFILE_YAYASAN_ACTIVITY_UPDATE_GAGAL;
 
         if($request->user() === null) $retMessage = PeduliDonasiConstants::LOGIN_DAHULU;
         else {
-            $validatedData = $request->validate([
-                'image' => ['mimetypes:image/jpeg,image/png', 'max:4096'],
-                'title' => ['required', 'string', 'max:255'],
-                'description' => ['required', 'string', 'max:255'],
-                'id' => ['required', 'string', 'max:255'],
-                'yayasan_id' => ['required', 'string', 'max:255'],
-            ]);
+            $validatedData = $request->validated();
 
-            $yayasan = Yayasan::find($validatedData['yayasan_id']);
+            $yayasan = $this->getOwnedYayasan($request, $validatedData['yayasan_id']);
             if($yayasan === null) $retMessage = PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN;
             else {
-                $activityYayasan = ActivityYayasan::find($validatedData['id']);
+                $activityYayasan = $this->getOwnedActivity($yayasan, $validatedData['id']);
 
                 if($activityYayasan === null) $retMessage = PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN;
                 else {
                     try {
                         if($request->image === null) $validatedData['image'] = $activityYayasan->image;
-                        else $validatedData['image'] = $request->file('image')->store('images/activity');
+                        else $validatedData['image'] = $request->file('image')->store('images/activity', 'public');
 
                         $activityYayasan->image = $validatedData['image'];
                         $activityYayasan->title = $validatedData['title'];
@@ -533,22 +496,19 @@ class YayasanController extends Controller
         ];
     }
 
-    public function deleteActivityYayasan(Request $request)
+    public function deleteActivityYayasan(DeleteYayasanActivityRequest $request)
     {
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::PROFILE_YAYASAN_ACTIVITY_DELETE_GAGAL;
 
         if($request->user() === null) $retMessage = PeduliDonasiConstants::LOGIN_DAHULU;
         else {
-            $validatedData = $request->validate([
-                'id' => ['required', 'string', 'max:255'],
-                'yayasan_id' => ['required', 'string', 'max:255'],
-            ]);
+            $validatedData = $request->validated();
 
-            $yayasan = Yayasan::find($validatedData['yayasan_id']);
+            $yayasan = $this->getOwnedYayasan($request, $validatedData['yayasan_id']);
             if($yayasan === null) $retMessage = PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN;
             else {
-                $activityYayasan = ActivityYayasan::find($validatedData['id']);
+                $activityYayasan = $this->getOwnedActivity($yayasan, $validatedData['id']);
 
                 if($activityYayasan === null) $retMessage = PeduliDonasiConstants::ACTIVITY_YAYASAN_TIDAK_DITEMUKAN;
                 else {
@@ -573,13 +533,24 @@ class YayasanController extends Controller
     public function indexDonatur(Request $request)
     {
         if($request->ajax()) {
-            $donationList = Donation::with(['user'])->filter($request->only(['yayasanId']))->get();
+            $yayasan = Yayasan::where('user_id', $request->user()->id)->first();
+
+            if($yayasan === null) {
+                return response()->json([
+                    'data' => []
+                ]);
+            }
+
+            if($request->filled('yayasanId') && (int) $request->get('yayasanId') !== (int) $yayasan->id) {
+                return response()->json([
+                    'data' => []
+                ], 403);
+            }
+
+            $donationList = Donation::with(['user'])->where('yayasan_id', $yayasan->id)->get();
             $data = [];
             foreach($donationList as $donation) {
-                $newStatus = ResiIntegration::getResiStatus($donation->resi_kurir);
-                if($newStatus != PeduliDonasiConstants::STATUS_PENGIRIMAN_SELESAI) $donation->status = ResiIntegration::getResiStatus($donation->resi_kurir);
-                else $donation->status = PeduliDonasiConstants::DONASI_STATUS_SELESAI;
-                $donation->save();
+                $this->kurirSimulatorService->syncDonationStatus($donation);
 
                 array_push($data, array(
                     'id' => $donation->id,
@@ -600,5 +571,47 @@ class YayasanController extends Controller
         }
 
         return abort(404);
+    }
+
+    private function getOwnedYayasan(Request $request, $yayasanId)
+    {
+        $yayasan = Yayasan::find($yayasanId);
+
+        if($yayasan === null || !Gate::forUser($request->user())->allows('update', $yayasan)) {
+            return null;
+        }
+
+        return $yayasan;
+    }
+
+    private function getOwnedProgram(Yayasan $yayasan, $programId)
+    {
+        $program = ProgramYayasan::with('yayasan')->where('yayasan_id', $yayasan->id)->find($programId);
+
+        if($program === null || !Gate::allows('manage', $program)) {
+            return null;
+        }
+
+        return $program;
+    }
+
+    private function getOwnedActivity(Yayasan $yayasan, $activityId)
+    {
+        $activity = ActivityYayasan::with('yayasan')->where('yayasan_id', $yayasan->id)->find($activityId);
+
+        if($activity === null || !Gate::allows('manage', $activity)) {
+            return null;
+        }
+
+        return $activity;
+    }
+
+    private function isWaitingForResi($status)
+    {
+        return in_array($status, [
+            PeduliDonasiConstants::DONASI_STATUS_MENUNGGU_RESSI,
+            PeduliDonasiConstants::DONASI_STATUS_MENUNGGU_RESSI_LEGACY,
+            PeduliDonasiConstants::DONASI_STATUS_KURIR_PENDING,
+        ], true);
     }
 }

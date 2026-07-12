@@ -2,64 +2,64 @@
 
 @section('content')
     {{--Banner--}}
-    <div class="container">
-        <div class="row">
+    <div class="container py-4 donationDetailPage">
+        <div class="row g-4">
             <div class="col-sm-12 col-lg-9 donationContent">
-                <div class="d-flex flex-row p-3 leftBorder">
+                <div class="d-flex flex-row p-3 leftBorder foundation-header">
                     <div class="centerItem flex-row">
                         <div class="rounded-circle" style="height: 70px; width: 70px; background-color: grey">
-                            <img src="{{ asset('storage/' . $yayasan->logo) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="card-img-top rounded-circle" style="width: 100%; height: 100%; object-fit: cover">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::url($yayasan->logo ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="card-img-top rounded-circle" style="width: 100%; height: 100%; object-fit: cover">
                         </div>
                     </div>
                     <div style="margin-left: 30px" class="d-flex justify-content-center align-items-center">
                         <h2>{{ $yayasan->name }}</h2>
                     </div>
                 </div>
-                <div id="carouselExampleControls" class="carousel slide mb-3 mt-3" data-ride="carousel" >
+                <div id="carouselExampleControls" class="carousel slide mb-3 mt-3 foundation-carousel" data-bs-ride="carousel" >
                     <div class="carousel-inner">
                         @if($yayasan->programYayasan->count() || $yayasan->activityYayasan->count())
                             @if($yayasan->programYayasan->count())
                                 @foreach($yayasan->programYayasan as $key => $programYayasan)
                                     <div class="carousel-item {{ $key==0 ? 'active' : '' }}">
-                                        <img src="{{ asset('storage/' . $programYayasan->image) }}" class="border15" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"  style="width: 100%; height: 500px; object-fit: cover">
+                                        <img src="{{ \Illuminate\Support\Facades\Storage::url($programYayasan->image ?: 'images/noimage.png') }}" class="border15 foundation-carousel-img" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"  style="width: 100%; height: 500px; object-fit: cover">
                                     </div>
                                 @endforeach
                             @endif
                             @if($yayasan->activityYayasan->count())
                                 @foreach($yayasan->activityYayasan as $key => $activityYayasan)
                                     <div class="carousel-item {{ ($yayasan->programYayasan->count()==0 && $key==0 ? 'active' : '') }}">
-                                        <img src="{{ asset('storage/' . $activityYayasan->image)}}" class="border15" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"  style="width: 100%; height: 500px; object-fit: cover">
+                                        <img src="{{ \Illuminate\Support\Facades\Storage::url($activityYayasan->image ?: 'images/noimage.png') }}" class="border15 foundation-carousel-img" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"  style="width: 100%; height: 500px; object-fit: cover">
                                     </div>
                                 @endforeach
                             @endif
                         @else
                             <div class="carousel-item active">
-                                <img src="" class="border15" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"  style="width: 100%; height: 500px; object-fit: cover">
+                                <img src="" class="border15 foundation-carousel-img" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"  style="width: 100%; height: 500px; object-fit: cover">
                             </div>
                         @endif
                     </div>
-                    <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-slide="prev">
+                    <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-bs-slide="prev">
                         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                        <span class="sr-only">Previous</span>
+                        <span class="visually-hidden">Sebelumnya</span>
                     </a>
-                    <a class="carousel-control-next" href="#carouselExampleControls" role="button" data-slide="next">
+                    <a class="carousel-control-next" href="#carouselExampleControls" role="button" data-bs-slide="next">
                         <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                        <span class="sr-only">Next</span>
+                        <span class="visually-hidden">Berikutnya</span>
                     </a>
                 </div>
                 <div class="mb-5">
                     <ul class="nav nav-tabs nav-fill"  role="tablist">
                         <li class="nav-item">
-                            <a class="nav-link active" id="pills-about-tab" data-toggle="pill" href="#pills-about" role="tab" aria-controls="pills-home" aria-selected="true">Tentang</a>
+                            <a class="nav-link active" id="pills-about-tab" data-bs-toggle="pill" href="#pills-about" role="tab" aria-controls="pills-home" aria-selected="true">Tentang</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" id="pills-programme-tab" data-toggle="pill" href="#pills-programme" role="tab" aria-controls="pills-programme" aria-selected="true">Program</a>
+                            <a class="nav-link" id="pills-programme-tab" data-bs-toggle="pill" href="#pills-programme" role="tab" aria-controls="pills-programme" aria-selected="true">Program</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" id="pills-activity-tab" data-toggle="pill" href="#pills-activity" role="tab" aria-controls="pills-activity" aria-selected="true">Aktivitas</a>
+                            <a class="nav-link" id="pills-activity-tab" data-bs-toggle="pill" href="#pills-activity" role="tab" aria-controls="pills-activity" aria-selected="true">Aktivitas</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" id="pills-contact-tab" data-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="true">Kontak</a>
+                            <a class="nav-link" id="pills-contact-tab" data-bs-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="true">Kontak</a>
                         </li>
                     </ul>
 
@@ -76,7 +76,7 @@
                                 @foreach($yayasan->programYayasan as $programYayasan)
                                     <div class="row" style="width: 100%;">
                                         <div class="col-sm-3 center">
-                                            <img src="{{ asset('storage/' . $programYayasan->image) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" style="width:260px; object-fit: cover">
+                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($programYayasan->image ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" style="width:260px; object-fit: cover">
                                         </div>
                                         <div class="col-sm-9 center">
                                             <div style="width: 100%;">
@@ -90,12 +90,12 @@
                                 @endforeach
                             @endif
                         </div>
-                        <div class="tab-pane fae" id="pills-activity" role="tabpanel" aria-labelledby="pills-activity-tab">
+                        <div class="tab-pane fade" id="pills-activity" role="tabpanel" aria-labelledby="pills-activity-tab">
                             @if($yayasan->activityYayasan->count())
                                 @foreach($yayasan->activityYayasan as $activityYayasan)
                                     <div class="row" style="width: 100%;">
                                         <div class="col-sm-3 center">
-                                            <img src="{{ asset('storage/' . $activityYayasan->image) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" style="width:260px; object-fit: cover">
+                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($activityYayasan->image ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" style="width:260px; object-fit: cover">
                                         </div>
                                         <div class="col-sm-9 center">
                                             <div style="width: 100%;">
@@ -157,42 +157,40 @@
                         </div>
                     </div>
                 </div>
-
             </div>
-        </div>
-    </div>
-    </div>
-    <div class="col-sm-12 col-lg-3 m-lg-3 px-5 donationMenu leftBorder">
-        <div>
-            <div class="pt-5">
-                <h4>Tujuan Donasi</h4>
-                <div id="donationPurposeText" class="hideOverflowTextDonationText">
-                    {{ $yayasan->donation_purposes }}
-                </div>
-            </div>
-            <div class="py-5">
-                <h4>Kategori Donasi</h4>
+            <div class="col-sm-12 col-lg-3 donationSidebar">
+                <div class="donationMenu leftBorder">
+                    <div class="pt-4">
+                        <h4>Tujuan Donasi</h4>
+                        <div id="donationPurposeText" class="hideOverflowTextDonationText">
+                            {{ $yayasan->donation_purposes }}
+                        </div>
+                    </div>
+                    <div class="py-4">
+                        <h4>Kategori Donasi</h4>
 
-                <div style="display: flex; gap: 10px;" class="mb-3">
-                    @if($yayasan->kategoriDonasiYayasan !== null)
-                        @foreach($yayasan->kategoriDonasiYayasan as $kdy)
-                            @if($kdy !== null && $kdy->kategoriDonasi !== null)
-                                <div class="circleIcon {{ $kdy->kategoriDonasi->css_class_name_color }}">
-                                    <i class="fa-solid  {{ $kdy->kategoriDonasi->css_class_name_icon }}">
-                                    </i>
-                                    {{ $kdy->kategoriDonasi->name }}
-                                </div>
+                        <div style="display: flex; gap: 10px;" class="mb-3 flex-wrap">
+                            @if($yayasan->kategoriDonasiYayasan !== null)
+                                @foreach($yayasan->kategoriDonasiYayasan as $kdy)
+                                    @if($kdy !== null && $kdy->kategoriDonasi !== null)
+                                        <div class="circleIcon {{ $kdy->kategoriDonasi->css_class_name_color }}">
+                                            <i class="fa-solid  {{ $kdy->kategoriDonasi->css_class_name_icon }}">
+                                            </i>
+                                            {{ $kdy->kategoriDonasi->name }}
+                                        </div>
+                                    @endif
+                                @endforeach
                             @endif
-                        @endforeach
-                    @endif
+                        </div>
+                        @auth()
+                            @if(Auth::user()->role_id==2)
+                                <a href=""  class="btn w-100 button1" data-bs-toggle="modal" data-bs-target="#exampleModalCenter">Donasi</a>
+                            @endif
+                        @else
+                            <a href="{{ route('login') }}" class="btn w-100 button1">Donasi</a>
+                        @endauth
+                    </div>
                 </div>
-                @auth()
-                    @if(Auth::user()->role_id==2)
-                        <a href=""  class="btn w-100 button1" data-toggle="modal" data-target="#exampleModalCenter">Donasi</a>
-                    @endif
-                @else
-                    <a href="{{ route('login') }}" class="btn w-100 button1">Donasi</a>
-                @endauth
             </div>
         </div>
     </div>
@@ -204,16 +202,16 @@
                 <div class="modal-dialog modal-dialog-centered" role="document">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="exampleModalLongTitle">Yayasan A Donation</h5>
+                            <h5 class="modal-title" id="exampleModalLongTitle">Form Donasi Barang</h5>
 
 
-                            <i class="fa-solid fa-xmark close pointer-event"  data-dismiss="modal"></i>
+                            <i class="fa-solid fa-xmark close pointer-event"  data-bs-dismiss="modal"></i>
                         </div>
                         <div class="modal-body">
                             <form class="p-3" method="post" id="formInputDonation" enctype="multipart/form-data">
                                 @csrf
                                 <div class="form-group">
-                                    <label for="exampleFormControlInput1">Input Gambar</label>
+                                    <label for="image1">Foto Barang</label>
                                     <div class="parent5" style="padding-top: 5px">
 
                                         <div class="imageContainer">
@@ -236,7 +234,7 @@
                                                 </div>
 
                                                 <div  style="font-size: 13px; color: gray">
-                                                    Gambar Utama
+                                                    Foto Utama
                                                 </div>
 
                                             </div>
@@ -262,7 +260,7 @@
                                                 </div>
 
                                                 <div  style="font-size: 13px; color: gray">
-                                                    Gambar Utama
+                                                    Foto Tambahan
                                                 </div>
 
                                             </div>
@@ -288,7 +286,7 @@
                                                 </div>
 
                                                 <div  style="font-size: 13px; color: gray">
-                                                    Gambar Utama
+                                                    Foto Tambahan
                                                 </div>
 
                                             </div>
@@ -298,27 +296,27 @@
                                 </div>
 
                                 <div class="form-group pt-3">
-                                    <label for="exampleFormControlInput1">Nama Lengkap</label>
-                                    <input type="text" class="form-control" id="nama_pengirim" name="nama_pengirim" placeholder="Input Nama">
+                                    <label for="nama_pengirim">Nama Lengkap</label>
+                                    <input type="text" class="form-control" id="nama_pengirim" name="nama_pengirim" placeholder="Masukkan nama lengkap">
                                 </div>
 
                                 <div class="form-group pt-3">
-                                    <label for="exampleFormControlInput1">Alamat Pengirim</label>
-                                    <input type="text" class="form-control" id="alamat_pengirim" name="alamat_pengirim" placeholder="Input Alamat">
+                                    <label for="alamat_pengirim">Alamat Pengirim</label>
+                                    <input type="text" class="form-control" id="alamat_pengirim" name="alamat_pengirim" placeholder="Masukkan alamat pengirim">
                                 </div>
 
                                 <div class="form-group pt-3">
-                                    <label for="exampleFormControlInput1">Nomor Telepon</label>
-                                    <input type="text" class="form-control" id="no_tlp_pengirim" name="no_tlp_pengirim" placeholder="Input Nomor Telepon">
+                                    <label for="no_tlp_pengirim">Nomor Telepon</label>
+                                    <input type="text" class="form-control" id="no_tlp_pengirim" name="no_tlp_pengirim" placeholder="Masukkan nomor telepon">
                                 </div>
                                 <div class="form-group pt-3">
                                     <label for="exampleFormControlSelect1">Tujuan Donasi</label>
                                     <select class="btn dropdown-toggle w-100 text-start btn-outline-secondary" id="tujuan_donasi" name="tujuan_donasi">
                                         <option>Amal</option>
-                                        <option>Alasan 2</option>
-                                        <option>Alasan 3</option>
-                                        <option>Alasan 4</option>
-                                        <option>Alasan 5</option>
+                                        <option>Pendidikan</option>
+                                        <option>Kebutuhan harian</option>
+                                        <option>Kegiatan sosial</option>
+                                        <option>Bantuan darurat</option>
                                     </select>
                                 </div>
 
@@ -335,14 +333,14 @@
                                 </div>
                                 <div class="form-group pt-3">
                                     <label for="exampleFormControlTextarea1">Deskripsi Barang</label>
-                                    <textarea class="form-control" id="deskripsi_barang" name="deskripsi_barang" placeholder="Input Deskripsi Barang" rows="2"></textarea>
+                                    <textarea class="form-control" id="deskripsi_barang" name="deskripsi_barang" placeholder="Ceritakan jenis, ukuran, dan catatan kondisi barang" rows="2"></textarea>
                                 </div>
 
                                 <br>
 
                                 <div class="modal-footer">
-                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                                    <button type="submit" form="formInputDonation" class="btn button1">Submit Donasi</button>
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                    <button type="submit" form="formInputDonation" class="btn button1">Kirim Donasi</button>
                                 </div>
                             </form>
                         </div>
@@ -396,10 +394,22 @@
                                         confirmButtonText: 'OK'
                                     }).then((result) => {
                                         if(result.isConfirmed) {
-                                            // TODO handle redirect page after success
                                         }
                                     });
                                 }
+                            },
+                            error: (data) => {
+                                let message = 'Periksa kembali data donasi yang Anda isi.';
+                                if(data.responseJSON && data.responseJSON.message) {
+                                    message = data.responseJSON.message;
+                                }
+
+                                swal.fire({
+                                    title: 'Donasi Gagal',
+                                    text: message,
+                                    icon: 'error',
+                                    confirmButtonText: 'OK'
+                                });
                             }
                         });
                     })

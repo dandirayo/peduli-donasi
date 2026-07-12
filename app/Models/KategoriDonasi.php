@@ -14,7 +14,7 @@ class KategoriDonasi extends Model
     protected $fillable = [
         'name',
         'icon',
-        'css_class_name_color'.
+        'css_class_name_color',
         'css_class_name_icon'
     ];
 

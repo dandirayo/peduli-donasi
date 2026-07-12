@@ -9,11 +9,6 @@ use Illuminate\Http\Request;
 
 class DiscussionController extends Controller
 {
-    public function __construct()
-    {
-//        $this->middleware('auth');
-    }
-
     public function index(Request $request)
     {
         $discussions = Discussion::with(['user', 'discussionDetail'])

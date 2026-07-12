@@ -2,8 +2,15 @@
 
 namespace App\Providers;
 
+use App\Models\ActivityYayasan;
+use App\Models\Donation;
+use App\Models\ProgramYayasan;
+use App\Models\Yayasan;
+use App\Policies\ActivityYayasanPolicy;
+use App\Policies\DonationPolicy;
+use App\Policies\ProgramYayasanPolicy;
+use App\Policies\YayasanPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
-use Illuminate\Support\Facades\Gate;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -13,7 +20,10 @@ class AuthServiceProvider extends ServiceProvider
      * @var array<class-string, class-string>
      */
     protected $policies = [
-        // 'App\Models\Model' => 'App\Policies\ModelPolicy',
+        ActivityYayasan::class => ActivityYayasanPolicy::class,
+        Donation::class => DonationPolicy::class,
+        ProgramYayasan::class => ProgramYayasanPolicy::class,
+        Yayasan::class => YayasanPolicy::class,
     ];
 
     /**

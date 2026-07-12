@@ -1,54 +1,43 @@
 @extends('layouts.app')
 
+@section('title', 'Artikel - Peduli Donasi')
+
 @section('content')
-    {{--Banner--}}
-    {{--Banner--}}
-    <div class="backgroundPrimary pt-5">
-        <div class="container p-5">
-            <h1 style="color: white">Daftar Artikel</h1>
-            <div style="color: white" class="displayText2">
-                Artikel yang dapat menginspirasi pembaca.
-            </div>
+    <section class="pd-page-hero">
+        <div class="container">
+            <span class="pd-eyebrow">Artikel</span>
+            <h1>Inspirasi donasi barang dan cerita kebaikan.</h1>
+            <p>Baca panduan dan cerita yang membantu donatur menyalurkan barang dengan lebih tepat.</p>
         </div>
-    </div>
-    <div class="container">
-        <div style="margin: 60px 0 60px 0">
-            <div class="row">
-                @foreach($articles as $article)
-                    <div class="col-sm-12 col-md-6 col-lg-4" style="padding: 20px;">
+    </section>
 
-                        <div class="blog-content" data-aos="fade-right">
-                            <div class="boxShadow" style="min-height: max-content">
-                                <img src="{{ asset('storage/' . $article->image) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="card-img-top" style="width: 100%; height: 230px; object-fit: cover">
-                                <div class="p-3">
-
-                                    <div style="padding-bottom: 20px">
-                                        <h5 class="time-ago card-title displayText2 " style="color: lightseagreen;font-size:13px; font-weight: normal;">
-                                            {{ $article->created_at }}
-                                        </h5>
-                                        <h5 class="card-title hideOverflowText fw-bold" style="color: black; font-size: 20px;">{{ $article->title }}</h5>
-                                        <div class="displayText2  mb-3" style="font-size:13px;">
-                                            by {{ $article->user->name }}
-                                        </div>
-                                        <div class="hideOverflowText3">
-                                            {{ $article->description }}
-                                        </div>
-                                    </div>
-                                    <a href="{{ route('artikelDetail') }}?id={{ $article->id }}" class="btn w-100 button1">Baca Artikel</a>
-                                </div>
+    <section class="pd-section">
+        <div class="container">
+            <div class="row g-4">
+                @forelse($articles as $article)
+                    <div class="col-md-6 col-xl-4">
+                        <article class="pd-card pd-article-card">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::url($article->image ?: 'images/noimage.png') }}"
+                                 onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"
+                                 alt="{{ $article->title }}">
+                            <div>
+                                <span>{{ optional($article->created_at)->format('d M Y') }}</span>
+                                <h3>{{ $article->title }}</h3>
+                                <p>{{ \Illuminate\Support\Str::limit($article->description, 140) }}</p>
+                                <a href="{{ route('artikelDetail') }}?id={{ $article->id }}">Baca Artikel</a>
                             </div>
-                        </div>
-
+                        </article>
                     </div>
-                @endforeach
+                @empty
+                    <div class="col-12">
+                        <div class="pd-empty-state">Artikel belum tersedia.</div>
+                    </div>
+                @endforelse
             </div>
-            <div class="d-flex justify-content-end">
+
+            <div class="d-flex justify-content-end mt-4">
                 {{ $articles->links() }}
             </div>
         </div>
-    </div>
-
-
-    <script src="{{ asset('js/home.js') }}" defer></script>
+    </section>
 @endsection
-

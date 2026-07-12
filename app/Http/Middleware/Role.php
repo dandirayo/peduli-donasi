@@ -17,19 +17,21 @@ class Role
      */
     public function handle(Request $request, Closure $next, ... $roles)
     {
+        $user = Auth::user();
+
         foreach($roles as $role) {
             if($role == 'notAdmin') {
-                if (Auth::user() == null) return $next($request);
-                else {
-                    $user = Auth::user();
-                    if($user->checkRole($role)) return $next($request);
-                    return abort(403);
-                }
+                if ($user === null) return $next($request);
+                if($user->checkRole($role)) return $next($request);
+                return abort(403);
             }
         }
 
+        if ($user === null) {
+            return redirect()->route('login');
+        }
+
         foreach($roles as $role) {
-            $user = Auth::user();
             if($user->checkRole($role)) return $next($request);
         }
 

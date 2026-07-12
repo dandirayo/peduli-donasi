@@ -6,10 +6,7 @@ $(document).ready(function (){
     var formatter = new Intl.NumberFormat('id-ID', {
         style: 'currency',
         currency: 'IDR',
-
-        // These options are needed to round to whole numbers if that's what you want.
-        //minimumFractionDigits: 0, // (this suffices for whole numbers, but will print 2500.10 as $2,500.1)
-        maximumFractionDigits: 0, // (causes 2500.99 to be printed as $2,501)
+        maximumFractionDigits: 0,
     });
 
     const nominalText = document.querySelectorAll('.nominal-text');
@@ -24,13 +21,10 @@ $(document).ready(function (){
 
     const timeAgo = document.querySelectorAll('.time-ago');
     timeAgo.forEach(function (e) {
-        var strAgo = 'Just now';
+        var strAgo = 'Baru saja';
 
         const today = new Date()
         const endDate = new Date(e.innerHTML);
-
-        // console.log(today);
-        // console.log(endDate);
 
         const seconds = parseInt(Math.abs(today.getTime() - endDate.getTime()) / 1000);
         const minutes = parseInt(seconds / 60);
@@ -39,17 +33,16 @@ $(document).ready(function (){
         const months = parseInt(days / 30);
         const years = parseInt(months / 12);
 
-        if(years) strAgo = years + ' Year(s) Ago';
-        else if(months) strAgo = months + ' Month(s) Ago';
-        else if(days) strAgo = days + ' Days(s) Ago';
-        else if(hours) strAgo = hours + ' Hour(s) Ago';
-        else if(minutes) strAgo = minutes + ' Minute(s) Ago';
-        else if(seconds) strAgo = seconds + ' Second(s) Ago';
+        if(years) strAgo = years + ' tahun lalu';
+        else if(months) strAgo = months + ' bulan lalu';
+        else if(days) strAgo = days + ' hari lalu';
+        else if(hours) strAgo = hours + ' jam lalu';
+        else if(minutes) strAgo = minutes + ' menit lalu';
+        else if(seconds) strAgo = seconds + ' detik lalu';
 
         e.innerHTML = strAgo;
     });
 
-    //businessList & companyList
     $('#sortBySelect').on('change', function (e){
         setSortBy();
     })
@@ -73,25 +66,9 @@ $(document).ready(function (){
 });
 
 function changeNav(){
-    var scrollStopNumber = $('.homeBanner').height();
-
-    setNavBar2();
-    $('.navbar').addClass('fixed-top');
-    $('.navbar').removeClass('sticky-top');
-
-    $(window).scroll(function () {
-        //if you hard code, then use console
-        //.log to determine when you want the
-        //nav bar to stick.
-        if ($(window).scrollTop() > scrollStopNumber) {
-            setNavBar1();
-        }
-        if ($(window).scrollTop() < scrollStopNumber) {
-            setNavBar2();
-        }
-    });
-
-
+    setNavBar1();
+    $('.navbar').addClass('sticky-top');
+    $('.navbar').removeClass('fixed-top');
 }
 
 function setNavBar1(){
@@ -104,11 +81,10 @@ function setNavBar1(){
 
 function setNavBar2(){
     var url = window.location.origin;
-    $('.navbar').css('background-color','transparent');
-
-    $('#logoNav').attr('src', url + '/storage/Logo.png');
-    $('.navbar-brand').css('color','white');
-    $('.nav-link').css('color','white');
+    $('.navbar').css('background-color','white');
+    $('#logoNav').attr('src', url + '/storage/LogoGreen.png');
+    $('.navbar-brand').css('color','black');
+    $('.nav-link').css('color','black');
 }
 
 function formatRupiah(angka, prefix) {
@@ -133,7 +109,6 @@ function parseRupiah(angka) {
         let result = angka.replace(/Rp. /gi, "");
         result = result.replace(/[.]/g, "");
         result = result.replace(/[,]/g, ".");
-        // console.log(angka + ' - ' + result);
         return result;
     }
 
@@ -188,8 +163,6 @@ function onCheckedCategory(){
     $.each($("input[name='catName']:checked"), function(){
         if(categoryString === '') categoryString += $(this).val();
         else categoryString += '#' + $(this).val();
-
-        console.log(categoryString);
     });
 
     if(categoryString !== '') {
@@ -252,17 +225,10 @@ counters.forEach(counter => {
         const target = dataTarget;
         const count = +counter.innerText;
 
-        // Lower inc to slow and higher to slow
         const inc = Math.ceil(target / speed);
 
-        // console.log(inc);
-        // console.log(count);
-
-        // Check if target is reached
         if (count < target) {
-            // Add inc to count and output in counter
             counter.innerText = count + inc;
-            // Call function every ms
             setTimeout(updateCount, timeOut);
         } else {
             counter.innerText = target;
