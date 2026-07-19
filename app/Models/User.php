@@ -65,6 +65,32 @@ class User extends Authenticatable
         return false;
     }
 
+    public function roleLabel(): string
+    {
+        if ((int) $this->role_id === 1) {
+            return 'Admin';
+        }
+
+        if ((int) $this->role_id === 3) {
+            return 'Yayasan';
+        }
+
+        return 'Donatur';
+    }
+
+    public function roleBadgeClass(): string
+    {
+        if ((int) $this->role_id === 1) {
+            return 'pd-forum-role-badge--admin';
+        }
+
+        if ((int) $this->role_id === 3) {
+            return 'pd-forum-role-badge--yayasan';
+        }
+
+        return 'pd-forum-role-badge--donatur';
+    }
+
     public function article()
     {
         return $this->hasMany(Article::class);

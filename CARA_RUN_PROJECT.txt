@@ -157,7 +157,13 @@ Jalankan migration dan seeder:
 
 C:\xampp\php\php.exe artisan migrate --seed
 
-Kalau ingin reset ulang database dari nol:
+Kalau database sudah ada dan hanya ingin menambahkan fitur baru tanpa menghapus data:
+
+C:\xampp\php\php.exe artisan migrate
+C:\xampp\php\php.exe artisan db:seed --class=SiteSettingSeeder
+C:\xampp\php\php.exe artisan yayasan:sync-users
+
+Kalau ingin reset ulang database dari nol hanya untuk database lokal dummy:
 
 C:\xampp\php\php.exe artisan migrate:fresh --seed
 
@@ -220,7 +226,7 @@ http://127.0.0.1:8000/faq
 10. AKUN DEFAULT DARI SEEDER
 ----------------------------
 
-Admin:
+Super Admin:
 Email    : admin@pedulidonasi.com
 Password : admin
 
@@ -240,6 +246,30 @@ Akun yayasan lain juga tersedia:
 Password semua akun yayasan seed:
 
 yayasan
+
+Catatan akun yayasan:
+- Setiap yayasan punya akun user sendiri melalui kolom yayasan.user_id.
+- Login sebagai yayasan untuk edit tentang yayasan, kontak, program, dan aktivitasnya masing-masing.
+- Super Admin bisa buka menu Akun Yayasan untuk mengganti email atau reset password yayasan.
+- Jika data lama belum rapi, jalankan:
+
+C:\xampp\php\php.exe artisan yayasan:sync-users
+
+Untuk reset password semua akun yayasan lokal menjadi "yayasan":
+
+C:\xampp\php\php.exe artisan yayasan:sync-users --reset-password
+
+Menu Super Admin:
+- Data Yayasan
+- Akun Yayasan
+- Data Artikel
+- FAQ
+- Kategori
+- Website
+
+Menu Website dipakai untuk mengganti nama website, meta description, hero, statistik, CTA, dan footer tanpa edit Blade.
+Menu FAQ dipakai untuk mengubah pertanyaan yang tampil di halaman FAQ publik.
+Menu Kategori dipakai untuk mengubah kategori barang donasi. Kategori yang masih terhubung ke yayasan tidak bisa dihapus agar data yayasan tidak rusak.
 
 
 11. CARA STOP SERVER
@@ -328,4 +358,3 @@ Database:
 - database/migrations
 - database/seeders
 - database/PeduliDonasi_Dev.sql
-

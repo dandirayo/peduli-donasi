@@ -1,29 +1,36 @@
 @extends('layouts.app')
 
+@section('title', 'FAQ - Peduli Donasi')
+
 @section('content')
-    <div class="backgroundSec p-5">
-        <div class="container p-5  boxShadow w-75" style="background-color: white; flex-direction: column">
-            <div class="centerItem mb-5 flex-column">
-                <div class="displayText1" style="font-size: 40px; color: lightseagreen">Hal Yang Sering Ditanyakan</div>
-                <div class="displayText2 mb-5">Tidak dapat menemukan jawaban Anda? Email kami di faq@pedulidonasi.com</div>
-            </div>
-            @foreach($faq as $f)
-                <div class="d-flex flex-row my-3 questionFaq">
-                    <div class="displayText2 fw-bold iconFaq" style="color: lightseagreen; font-size: 20px;">
-                        <i class="fa-solid fa-plus"></i>
-                    </div>
-                    <div class="d-flex flex-column faqContent">
-                        <div class="displayText2 fw-bold px-3 hoverGreen" style="font-size: 20px;">
-                            {{ $f->title }}
-                        </div>
-                        <div class="displayText2 px-3 py-3 answerFaq" style="display: none;">
-                            {{ $f->description }}
-                        </div>
-                    </div>
-                </div>
-                <hr>
-            @endforeach
+    <section class="pd-page-hero">
+        <div class="container">
+            <span class="pd-eyebrow">FAQ</span>
+            <h1>Pertanyaan yang sering ditanyakan.</h1>
+            <p>Temukan jawaban tentang alur donasi barang, yayasan, pengiriman, dan pengelolaan akun.</p>
         </div>
-    </div>
-    <script src="{{ asset('js/faq.js') }}" defer></script>
+    </section>
+
+    <section class="pd-section">
+        <div class="container">
+            <div class="accordion pd-faq" id="faqAccordion">
+                @forelse($faq as $f)
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="faqHeading{{ $f->id }}">
+                            <button class="accordion-button {{ $loop->first ? '' : 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse{{ $f->id }}" aria-expanded="{{ $loop->first ? 'true' : 'false' }}" aria-controls="faqCollapse{{ $f->id }}">
+                                {{ $f->title }}
+                            </button>
+                        </h2>
+                        <div id="faqCollapse{{ $f->id }}" class="accordion-collapse collapse {{ $loop->first ? 'show' : '' }}" aria-labelledby="faqHeading{{ $f->id }}" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                {{ $f->description }}
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="pd-empty-state">FAQ belum tersedia.</div>
+                @endforelse
+            </div>
+        </div>
+    </section>
 @endsection

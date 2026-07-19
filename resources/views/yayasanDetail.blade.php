@@ -1,18 +1,19 @@
 @extends('layouts.app')
 
+@section('title', $yayasan->name . ' - Peduli Donasi')
+
 @section('content')
-    {{--Banner--}}
     <div class="container py-4 donationDetailPage">
         <div class="row g-4">
             <div class="col-sm-12 col-lg-9 donationContent">
-                <div class="d-flex flex-row p-3 leftBorder foundation-header">
-                    <div class="centerItem flex-row">
-                        <div class="rounded-circle" style="height: 70px; width: 70px; background-color: grey">
-                            <img src="{{ \Illuminate\Support\Facades\Storage::url($yayasan->logo ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="card-img-top rounded-circle" style="width: 100%; height: 100%; object-fit: cover">
-                        </div>
+                <div class="leftBorder foundation-header foundation-header-modern">
+                    <div class="foundation-header-logo">
+                        <img src="{{ \Illuminate\Support\Facades\Storage::url($yayasan->logo ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="Logo {{ $yayasan->name }}">
                     </div>
-                    <div style="margin-left: 30px" class="d-flex justify-content-center align-items-center">
-                        <h2>{{ $yayasan->name }}</h2>
+                    <div class="foundation-header-copy">
+                        <span class="pd-eyebrow">Yayasan Terverifikasi</span>
+                        <h1>{{ $yayasan->name }}</h1>
+                        <p>{{ $yayasan->city }} &middot; {{ $yayasan->contact }}</p>
                     </div>
                 </div>
                 <div id="carouselExampleControls" class="carousel slide mb-3 mt-3 foundation-carousel" data-bs-ride="carousel" >
@@ -50,108 +51,79 @@
                 <div class="mb-5">
                     <ul class="nav nav-tabs nav-fill"  role="tablist">
                         <li class="nav-item">
-                            <a class="nav-link active" id="pills-about-tab" data-bs-toggle="pill" href="#pills-about" role="tab" aria-controls="pills-home" aria-selected="true">Tentang</a>
+                            <a class="nav-link active" id="pills-about-tab" data-bs-toggle="pill" href="#pills-about" role="tab" aria-controls="pills-about" aria-selected="true">Tentang</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" id="pills-programme-tab" data-bs-toggle="pill" href="#pills-programme" role="tab" aria-controls="pills-programme" aria-selected="true">Program</a>
+                            <a class="nav-link" id="pills-programme-tab" data-bs-toggle="pill" href="#pills-programme" role="tab" aria-controls="pills-programme" aria-selected="false">Program</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" id="pills-activity-tab" data-bs-toggle="pill" href="#pills-activity" role="tab" aria-controls="pills-activity" aria-selected="true">Aktivitas</a>
+                            <a class="nav-link" id="pills-activity-tab" data-bs-toggle="pill" href="#pills-activity" role="tab" aria-controls="pills-activity" aria-selected="false">Aktivitas</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" id="pills-contact-tab" data-bs-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="true">Kontak</a>
+                            <a class="nav-link" id="pills-contact-tab" data-bs-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="false">Kontak</a>
                         </li>
                     </ul>
 
-                    <div class="tab-content p-4 leftBorder border15 mt-3" id="pills-tabContent" style="border-radius: 0 0 15px 15px">
+                    <div class="tab-content foundation-tab-content mt-3" id="pills-tabContent">
                         <div class="tab-pane fade show active" id="pills-about" role="tabpanel" aria-labelledby="pills-about-tab">
-                            <div class="my-5">
-                                <div>
-                                    {{ $yayasan->description }}
-                                </div>
+                            <div class="foundation-text-panel">
+                                <h3>Tentang {{ $yayasan->name }}</h3>
+                                <p>{{ $yayasan->description }}</p>
                             </div>
                         </div>
                         <div class="tab-pane fade" id="pills-programme" role="tabpanel" aria-labelledby="pills-programme-tab">
                             @if($yayasan->programYayasan->count())
-                                @foreach($yayasan->programYayasan as $programYayasan)
-                                    <div class="row" style="width: 100%;">
-                                        <div class="col-sm-3 center">
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($programYayasan->image ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" style="width:260px; object-fit: cover">
-                                        </div>
-                                        <div class="col-sm-9 center">
-                                            <div style="width: 100%;">
+                                <div class="foundation-list">
+                                    @foreach($yayasan->programYayasan as $programYayasan)
+                                        <article class="foundation-media-card">
+                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($programYayasan->image ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $programYayasan->title }}">
+                                            <div>
+                                                <span>Program Yayasan</span>
                                                 <h3>{{ $programYayasan->title }}</h3>
-                                            </div>
-                                            <div style="width: 100%;">
                                                 <p>{{ $programYayasan->description }}</p>
                                             </div>
-                                        </div>
-                                    </div>
-                                @endforeach
+                                        </article>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="pd-empty-state">Program yayasan belum tersedia.</div>
                             @endif
                         </div>
                         <div class="tab-pane fade" id="pills-activity" role="tabpanel" aria-labelledby="pills-activity-tab">
                             @if($yayasan->activityYayasan->count())
-                                @foreach($yayasan->activityYayasan as $activityYayasan)
-                                    <div class="row" style="width: 100%;">
-                                        <div class="col-sm-3 center">
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($activityYayasan->image ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" style="width:260px; object-fit: cover">
-                                        </div>
-                                        <div class="col-sm-9 center">
-                                            <div style="width: 100%;">
+                                <div class="foundation-list">
+                                    @foreach($yayasan->activityYayasan as $activityYayasan)
+                                        <article class="foundation-media-card">
+                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($activityYayasan->image ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $activityYayasan->title }}">
+                                            <div>
+                                                <span>Aktivitas Yayasan</span>
                                                 <h3>{{ $activityYayasan->title }}</h3>
-                                            </div>
-                                            <div style="width: 100%;">
                                                 <p>{{ $activityYayasan->description }}</p>
                                             </div>
-                                        </div>
-                                    </div>
-                                @endforeach
+                                        </article>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="pd-empty-state">Aktivitas yayasan belum tersedia.</div>
                             @endif
                         </div>
                         <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
-{{--                            <h4>Hubungi Kami</h4>--}}
-{{--                            <h5>Nomor</h5>--}}
-{{--                            <p>Telepon / WhatsApp {{ $yayasan->contact }}</p>--}}
-{{--                            <h5>Nomor Rekening</h5>--}}
-{{--                            <p>{{ $yayasan->bank_name }} : {{ $yayasan->bank_number }}</p>--}}
-{{--                            <p>a/n {{ $yayasan->bank_owner }}</p>--}}
-                            <div class="mb-5">
-                                <div>
+                            <div class="foundation-contact-grid">
+                                <div class="foundation-contact-item">
                                     <i class="fa fa-location-dot"></i>
-                                    <span class="mx-1">ALAMAT</span>
+                                    <span>Alamat</span>
+                                    <strong>{{ $yayasan->address }}</strong>
                                 </div>
-                                <div class="fw-normal">
-                                    <h4>
-                                        {{ $yayasan->address }}
-                                    </h4>
-                                </div>
-                            </div>
-
-                            <div class="mb-5">
-                                <div>
+                                <div class="foundation-contact-item">
                                     <i class="fa-solid fa-phone"></i>
-                                    <span class="mx-1">NOMOR TELEPON</span>
+                                    <span>Nomor Telepon</span>
+                                    <strong>{{ $yayasan->contact }}</strong>
                                 </div>
-                                <div class="fw-normal">
-                                    <h4>
-                                        {{ $yayasan->contact }}
-                                    </h4>
-                                </div>
-                            </div>
-
-                            <div>
-                                <div>
+                                <div class="foundation-contact-item">
                                     <i class="fa-solid fa-money-check"></i>
-                                    <span class="mx-1">NOMOR REKENING</span>
-                                </div>
-                                <div class="fw-normal">
-                                    <h4>
-                                        {{ $yayasan->bank_name }} : {{ $yayasan->bank_number }}
-                                    </h4>
-                                    <h4>
-                                        a/n {{ $yayasan->bank_owner }}
-                                    </h4>
+                                    <span>Rekening Donasi</span>
+                                    <strong>{{ $yayasan->bank_name }} {{ $yayasan->bank_number }}</strong>
+                                    <small>a/n {{ $yayasan->bank_owner }}</small>
                                 </div>
                             </div>
                         </div>
@@ -159,7 +131,7 @@
                 </div>
             </div>
             <div class="col-sm-12 col-lg-3 donationSidebar">
-                <div class="donationMenu leftBorder">
+                <aside class="donationMenu leftBorder">
                     <div class="pt-4">
                         <h4>Tujuan Donasi</h4>
                         <div id="donationPurposeText" class="hideOverflowTextDonationText">
@@ -184,13 +156,13 @@
                         </div>
                         @auth()
                             @if(Auth::user()->role_id==2)
-                                <a href=""  class="btn w-100 button1" data-bs-toggle="modal" data-bs-target="#exampleModalCenter">Donasi</a>
+                                <a href=""  class="btn w-100 button1" data-bs-toggle="modal" data-bs-target="#exampleModalCenter">Donasi Barang</a>
                             @endif
                         @else
-                            <a href="{{ route('login') }}" class="btn w-100 button1">Donasi</a>
+                            <a href="{{ route('login') }}" class="btn w-100 button1">Masuk untuk Donasi</a>
                         @endauth
                     </div>
-                </div>
+                </aside>
             </div>
         </div>
     </div>

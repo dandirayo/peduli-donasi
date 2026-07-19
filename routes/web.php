@@ -82,6 +82,8 @@ Route::middleware('role:notAdmin')->group(function () {
 
 Route::middleware('role:admin')->prefix('admin')->group(function() {
     Route::get('/', [AdminController::class, 'adminHome'])->name('adminHome');
+    Route::get('/website', [AdminController::class, 'adminWebsiteSettings'])->name('adminWebsiteSettings');
+    Route::post('/website', [AdminController::class, 'updateWebsiteSettings'])->name('updateWebsiteSettings');
 
     Route::prefix('/ajax')->group(function() {
         Route::get('/yayasan/index', [AdminController::class, 'indexYayasan'])->name('listApprovalYayasan');
@@ -91,6 +93,9 @@ Route::middleware('role:admin')->prefix('admin')->group(function() {
     Route::prefix('/yayasan')->group(function() {
         Route::get('/', [ApprovalController::class, 'showYayasan'])->name('adminViewYayasan');
         Route::post('/approve', [ApprovalController::class, 'approveYayasan'])->name('approveYayasan');
+        Route::get('/akun', [AdminController::class, 'adminYayasanAccounts'])->name('adminYayasanAccounts');
+        Route::post('/akun/sync', [AdminController::class, 'syncYayasanAccounts'])->name('syncYayasanAccounts');
+        Route::post('/akun/update', [AdminController::class, 'updateYayasanAccount'])->name('updateYayasanAccount');
     });
 
     Route::prefix('/artikel')->group(function() {
@@ -99,7 +104,23 @@ Route::middleware('role:admin')->prefix('admin')->group(function() {
         Route::post('/new', [AdminController::class, 'storeArikel'])->name('adminStoreArikel');
         Route::prefix('/detail')->group(function() {
             Route::get('/', [AdminController::class, 'adminArticleDetail'])->name('adminArticleDetail');
+            Route::post('/update', [AdminController::class, 'updateArticle'])->name('adminUpdateArticle');
+            Route::post('/delete', [AdminController::class, 'deleteArticle'])->name('adminDeleteArticle');
         });
+    });
+
+    Route::prefix('/faq')->group(function() {
+        Route::get('/', [AdminController::class, 'adminFaqHome'])->name('adminFaqHome');
+        Route::post('/new', [AdminController::class, 'storeFaq'])->name('adminStoreFaq');
+        Route::post('/update', [AdminController::class, 'updateFaq'])->name('adminUpdateFaq');
+        Route::post('/delete', [AdminController::class, 'deleteFaq'])->name('adminDeleteFaq');
+    });
+
+    Route::prefix('/kategori-donasi')->group(function() {
+        Route::get('/', [AdminController::class, 'adminKategoriDonasiHome'])->name('adminKategoriDonasiHome');
+        Route::post('/new', [AdminController::class, 'storeKategoriDonasi'])->name('adminStoreKategoriDonasi');
+        Route::post('/update', [AdminController::class, 'updateKategoriDonasi'])->name('adminUpdateKategoriDonasi');
+        Route::post('/delete', [AdminController::class, 'deleteKategoriDonasi'])->name('adminDeleteKategoriDonasi');
     });
 });
 

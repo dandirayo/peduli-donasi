@@ -2,37 +2,48 @@
 
 namespace Database\Seeders;
 
+use App\Models\ActivityYayasan;
+use App\Models\Yayasan;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class ActivityYayasanSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
     public function run()
     {
-        DB::table('activity_yayasan')->insert([
-            [
-                'yayasan_id' => 1,
-                'title' => 'Activity 1 Yayasan 1',
-                'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-                'image' => ''
-            ],
-            [
-                'yayasan_id' => 1,
-                'title' => 'Activity 2 Yayasan 1',
-                'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-                'image' => ''
-            ],
-            [
-                'yayasan_id' => 1,
-                'title' => 'Activity 2 Yayasan 1',
-                'description' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-                'image' => ''
-            ],
-        ]);
+        ActivityYayasan::where('title', 'like', 'Activity % Yayasan %')->delete();
+
+        $images = [
+            'images/activity/FB0yrG9aA0ixISYLhLCa3SJ4CM8t4nUJv9i7g3S3.jpg',
+            'images/activity/IDY1kSbQbmJWsRfZI1XKajWeuR37MXShNmPE1vHo.jpg',
+            'images/activity/igp7myVbqeMN1wBPU7Dj8qx0DSxyEm0tKAguJ22g.jpg',
+        ];
+
+        Yayasan::orderBy('id')->get()->each(function (Yayasan $yayasan, int $index) use ($images) {
+            $activities = [
+                [
+                    'title' => 'Distribusi Donasi ke Penerima Manfaat',
+                    'description' => 'Tim ' . $yayasan->name . ' melakukan pendataan, pengecekan kondisi barang, dan distribusi donasi kepada penerima manfaat agar bantuan sampai dengan tepat sasaran.',
+                    'image' => $images[$index % count($images)],
+                ],
+                [
+                    'title' => 'Kegiatan Pendampingan Komunitas',
+                    'description' => 'Kegiatan rutin ini mempertemukan relawan, pengurus yayasan, dan penerima manfaat untuk memastikan donasi barang benar-benar mendukung kebutuhan harian dan kegiatan sosial.',
+                    'image' => $images[($index + 1) % count($images)],
+                ],
+            ];
+
+            foreach ($activities as $activity) {
+                ActivityYayasan::updateOrCreate(
+                    [
+                        'yayasan_id' => $yayasan->id,
+                        'title' => $activity['title'],
+                    ],
+                    [
+                        'description' => $activity['description'],
+                        'image' => $activity['image'],
+                    ]
+                );
+            }
+        });
     }
 }

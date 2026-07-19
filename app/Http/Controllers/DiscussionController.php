@@ -12,11 +12,16 @@ class DiscussionController extends Controller
     public function index(Request $request)
     {
         $discussions = Discussion::with(['user', 'discussionDetail'])
+            ->when($request->filled('theme') && array_key_exists($request->get('theme'), Discussion::themeOptions()), function ($query) use ($request) {
+                $query->where('theme', $request->get('theme'));
+            })
             ->orderByDesc('created_at')
             ->get();
 
         return view('forum', [
-            'discussions' => $discussions
+            'discussions' => $discussions,
+            'themeOptions' => Discussion::themeOptions(),
+            'selectedTheme' => $request->get('theme'),
         ]);
     }
 
@@ -27,7 +32,8 @@ class DiscussionController extends Controller
         if($discussion === null) abort(404);
 
         return view('forumDetail', [
-            'discussion' => $discussion
+            'discussion' => $discussion,
+            'themeOptions' => Discussion::themeOptions(),
         ]);
     }
 
@@ -40,6 +46,7 @@ class DiscussionController extends Controller
         else {
             $validatedData = $request->validate([
                 'title' => ['required', 'string', 'max:255'],
+                'theme' => ['required', 'string', 'in:' . implode(',', array_keys(Discussion::themeOptions()))],
                 'discussion_text' => ['required', 'string', 'max:255']
             ]);
             $validatedData['user_id'] = $request->user()->id;

@@ -1,187 +1,196 @@
 @extends('layouts.app')
 
+@section('title', 'Dashboard Yayasan - Peduli Donasi')
+
 @section('content')
-    {{--Banner--}}
-    <div class="container">
-        <div class="donationContent">
-            <div class="d-flex p-3 leftBorder justify-content-between">
-                <div class="d-flex flex-row ">
-                    <div class="centerItem flex-row">
-                        <div class="rounded-circle" style="height: 70px; width: 70px; background-color: grey">
-                            <img src="{{ asset('storage/' . $yayasan->logo) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="card-img-top rounded-circle" style="width: 100%; height: 100%; object-fit: cover">
-                        </div>
-                    </div>
-                    <div style="margin-left: 30px" class="d-flex justify-content-center align-items-center">
-                        <h2>{{ $yayasan->name }}</h2>
+    <section class="pd-dashboard-page">
+        <div class="container">
+            <div class="pd-foundation-profile-header">
+                <div class="pd-foundation-profile-main">
+                    <img src="{{ \Illuminate\Support\Facades\Storage::url($yayasan->logo ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $yayasan->name }}">
+                    <div>
+                        <span class="pd-eyebrow">Dashboard Yayasan</span>
+                        <h1>{{ $yayasan->name }}</h1>
+                        <p>{{ $yayasan->city }} &middot; {{ $yayasan->contact }}</p>
                     </div>
                 </div>
-
-                <div class="flexEnd" >
-                    <button class="btn" data-bs-toggle="modal" data-bs-target="#editYayasanModal" style="color:lightseagreen"> <i class="fa-sharp fa-solid fa-pen mx-1"></i> Ubah Info Yayasan</button>
+                <div class="pd-foundation-profile-actions">
+                    <a class="btn pd-btn-secondary" href="{{ route('yayasanDetail', ['id' => $yayasan->id]) }}">
+                        <i class="fa-solid fa-eye me-2"></i>Lihat Halaman Publik
+                    </a>
+                    <button class="btn button1" data-bs-toggle="modal" data-bs-target="#editYayasanModal">
+                        <i class="fa-sharp fa-solid fa-pen me-2"></i>Ubah Info Yayasan
+                    </button>
                 </div>
             </div>
-            <div class="my-5">
-                <ul class="nav nav-tabs nav-fill"  role="tablist">
-                    <li class="nav-item">
-                        <a class="nav-link active" id="pills-about-tab" data-bs-toggle="pill" href="#pills-about" role="tab" aria-controls="pills-home" aria-selected="true">Tentang</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" id="pills-programme-tab" data-bs-toggle="pill" href="#pills-programme" role="tab" aria-controls="pills-programme" aria-selected="true">Program</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" id="pills-activity-tab" data-bs-toggle="pill" href="#pills-activity" role="tab" aria-controls="pills-activity" aria-selected="true">Aktivitas</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" id="pills-contact-tab" data-bs-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="true">Kontak</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" id="pills-donatur-tab" data-bs-toggle="pill" href="#pills-donatur" role="tab" aria-controls="pills-donatur" aria-selected="true">Donatur</a>
-                    </li>
-                </ul>
 
-                <div class="tab-content px-5 leftBorder border15 mt-3" id="pills-tabContent" style="border-radius: 0 0 15px 15px">
-                    <div class="tab-pane fade show active" id="pills-about" role="tabpanel" aria-labelledby="pills-about-tab">
-                        <div class="my-5">
-                            <div>
-                                {{ $yayasan->description }}
-                            </div>
+            <div class="pd-mini-stat-grid">
+                <div class="pd-mini-stat">
+                    <span>Program</span>
+                    <strong>{{ $yayasan->programYayasan->count() }}</strong>
+                    <p>Konten program yang tampil untuk donatur.</p>
+                </div>
+                <div class="pd-mini-stat">
+                    <span>Aktivitas</span>
+                    <strong>{{ $yayasan->activityYayasan->count() }}</strong>
+                    <p>Dokumentasi aktivitas yayasan.</p>
+                </div>
+                <div class="pd-mini-stat">
+                    <span>Donasi Masuk</span>
+                    <strong>{{ $donationCount ?? 0 }}</strong>
+                    <p>Total donasi barang untuk yayasan ini.</p>
+                </div>
+                <div class="pd-mini-stat">
+                    <span>Perlu Diproses</span>
+                    <strong>{{ $pendingDonationCount ?? 0 }}</strong>
+                    <p>Donasi yang masih menunggu tindak lanjut.</p>
+                </div>
+            </div>
 
-                            <div class="flexEnd mt-5">
-                                <button id="btn-edit-about" class="btn" data-bs-toggle="modal" data-bs-target="#editAboutModal" style="color:lightseagreen"> <i class="fa-sharp fa-solid fa-pen mx-1"></i> Ubah Deskripsi Yayasan</button>
-                            </div>
+            <ul class="nav nav-tabs nav-fill pd-profile-tabs" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="pills-about-tab" data-bs-toggle="pill" href="#pills-about" role="tab" aria-controls="pills-about" aria-selected="true">Tentang</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="pills-programme-tab" data-bs-toggle="pill" href="#pills-programme" role="tab" aria-controls="pills-programme" aria-selected="false">Program</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="pills-activity-tab" data-bs-toggle="pill" href="#pills-activity" role="tab" aria-controls="pills-activity" aria-selected="false">Aktivitas</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="pills-contact-tab" data-bs-toggle="pill" href="#pills-contact" role="tab" aria-controls="pills-contact" aria-selected="false">Kontak</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="pills-donatur-tab" data-bs-toggle="pill" href="#pills-donatur" role="tab" aria-controls="pills-donatur" aria-selected="false">Donasi Masuk</a>
+                </li>
+            </ul>
+
+            <div class="tab-content foundation-tab-content mt-3" id="pills-tabContent">
+                <div class="tab-pane fade show active" id="pills-about" role="tabpanel" aria-labelledby="pills-about-tab">
+                    <div class="foundation-text-panel">
+                        <h3>Tentang {{ $yayasan->name }}</h3>
+                        <p>{{ $yayasan->description }}</p>
+                        <div class="pd-action-row">
+                            <button id="btn-edit-about" class="btn pd-btn-secondary" data-bs-toggle="modal" data-bs-target="#editAboutModal">
+                                <i class="fa-sharp fa-solid fa-pen me-2"></i>Ubah Deskripsi
+                            </button>
                         </div>
                     </div>
-                    <div class="tab-pane fade" id="pills-programme" role="tabpanel" aria-labelledby="pills-programme-tab">
-                        <div class="leftBorder border15 p-3 my-5" style="min-height: max-content; border-radius: 20px; padding-left: 40px!important;">
-                            <div class="displayText2 d-flex justify-content-between align-items-center">
-                                <span>Tambah Program Baru</span>
-                                <span>
-                                    <button class="btn button1" data-bs-toggle="modal" data-bs-target="#addProgramModal">
-                                        <i class="fa-solid fa-plus"></i>
-                                    </button>
-                                </span>
-                            </div>
-                        </div>
+                </div>
 
-                        @foreach($yayasan->programYayasan as $programYayasan)
-                            <div class="row my-5">
-                                <div class="centerItem flex-row col-md-1">
-                                    <div class="" style=" background-color: grey">
-                                        <img src="{{ asset('storage/' . $programYayasan->image) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="card-img-top" style="width: 100%; height: 100%; object-fit: cover">
-                                    </div>
-                                </div>
-                                <div class="col-md-9 d-flex justify-content-start align-items-center">
-                                    <h4 class="title fw-semibold">
-                                        {{ $programYayasan->title }}
-                                    </h4>
-                                </div>
-
-                                <div class="d-flex justify-content-end align-items-center col-md-2 gap-1">
-                                    <button id="btn-edit-program#{{ $programYayasan->id }}" class="btn btn-outline-primary btn-edit-program" data-bs-toggle="modal" data-bs-target="#editProgramModal"> <i class="fa-sharp fa-solid fa-pen"></i> </button>
-                                    <button id="btn-delete-program#{{ $programYayasan->id }}" class="btn btn-outline-danger btn-delete-program"> <i class="fa-solid fa-trash"></i> </button>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                    <div class="tab-pane fade" id="pills-activity" role="tabpanel" aria-labelledby="pills-activity-tab">
-                        <div class="leftBorder border15 p-3 my-5" style="min-height: max-content; border-radius: 20px; padding-left: 40px!important;">
-                            <div class="displayText2 d-flex justify-content-between align-items-center">
-                                <span>Tambah Aktivitas Baru</span>
-                                <span>
-                                    <button class="btn button1" data-bs-toggle="modal" data-bs-target="#addActivityModal">
-                                        <i class="fa-solid fa-plus"></i>
-                                    </button>
-                                </span>
-                            </div>
-                        </div>
-                        @foreach($yayasan->activityYayasan as $activityYayasan)
-                            <div class="row my-5">
-                                <div class="centerItem flex-row col-md-1">
-                                    <div class="" style=" background-color: grey">
-                                        <img src="{{ asset('storage/' . $activityYayasan->image) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="card-img-top" style="width: 100%; height: 100%; object-fit: cover">
-                                    </div>
-                                </div>
-                                <div class="col-md-9 d-flex justify-content-start align-items-center">
-                                    <h4 class="title fw-semibold">
-                                        {{ $activityYayasan->title }}
-                                    </h4>
-                                </div>
-
-                                <div class="d-flex justify-content-end align-items-center col-md-2 gap-1">
-                                    <button id="btn-edit-activity#{{ $activityYayasan->id }}" class="btn btn-outline-primary btn-edit-activity" data-bs-toggle="modal" data-bs-target="#editActivityModal"> <i class="fa-sharp fa-solid fa-pen"></i> </button>
-                                    <button id="btn-delete-activity#{{ $activityYayasan->id }}" class="btn btn-outline-danger btn-delete-activity"> <i class="fa-solid fa-trash"></i> </button>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                    <div class="tab-pane fade py-5" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
-                        <div class="mb-5">
-                            <div style="color: lightseagreen">
-                                <i class="fa fa-location-dot"></i>
-                                <span class="mx-1">ALAMAT</span>
-                            </div>
-                            <div class="fw-normal">
-                                <h4>
-                                    {{ $yayasan->address }}
-                                </h4>
-                            </div>
-                        </div>
-
-                        <div class="mb-5">
-                            <div style="color: lightseagreen">
-                                <i class="fa-solid fa-phone"></i>
-                                <span class="mx-1">NOMOR TELEPON</span>
-                            </div>
-                            <div class="fw-normal">
-                                <h4>
-                                    {{ $yayasan->contact }}
-                                </h4>
-                            </div>
-                        </div>
-
+                <div class="tab-pane fade" id="pills-programme" role="tabpanel" aria-labelledby="pills-programme-tab">
+                    <div class="pd-tab-toolbar">
                         <div>
-                            <div style="color: lightseagreen">
-                                <i class="fa-solid fa-money-check"></i>
-                                <span class="mx-1">NOMOR REKENING</span>
-                            </div>
-                            <div class="fw-normal">
-                                <h4>
-                                    {{ $yayasan->bank_name }} : {{ $yayasan->bank_number }}
-                                </h4>
-                                <h4>
-                                    a/n {{ $yayasan->bank_owner }}
-                                </h4>
-                            </div>
+                            <span class="pd-eyebrow">Program</span>
+                            <h2>Program Yayasan</h2>
                         </div>
+                        <button class="btn button1" data-bs-toggle="modal" data-bs-target="#addProgramModal">
+                            <i class="fa-solid fa-plus me-2"></i>Tambah Program
+                        </button>
+                    </div>
+                    <div class="foundation-list">
+                        @forelse($yayasan->programYayasan as $programYayasan)
+                            <article class="foundation-media-card foundation-manage-card">
+                                <img src="{{ \Illuminate\Support\Facades\Storage::url($programYayasan->image ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $programYayasan->title }}">
+                                <div>
+                                    <span>Program Yayasan</span>
+                                    <h3>{{ $programYayasan->title }}</h3>
+                                    <p>{{ $programYayasan->description }}</p>
+                                </div>
+                                <div class="pd-card-actions">
+                                    <button id="btn-edit-program#{{ $programYayasan->id }}" class="btn btn-outline-primary btn-edit-program" data-bs-toggle="modal" data-bs-target="#editProgramModal" aria-label="Ubah program"><i class="fa-sharp fa-solid fa-pen"></i></button>
+                                    <button id="btn-delete-program#{{ $programYayasan->id }}" class="btn btn-outline-danger btn-delete-program" aria-label="Hapus program"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </article>
+                        @empty
+                            <div class="pd-empty-state">Program yayasan belum tersedia.</div>
+                        @endforelse
+                    </div>
+                </div>
 
-                        <div class="flexEnd" >
-                            <button class="btn" data-bs-toggle="modal" data-bs-target="#editContactModal" style="color:lightseagreen"> <i class="fa-sharp fa-solid fa-pen mx-1"></i> Ubah Info Kontak</button>
+                <div class="tab-pane fade" id="pills-activity" role="tabpanel" aria-labelledby="pills-activity-tab">
+                    <div class="pd-tab-toolbar">
+                        <div>
+                            <span class="pd-eyebrow">Aktivitas</span>
+                            <h2>Aktivitas Yayasan</h2>
+                        </div>
+                        <button class="btn button1" data-bs-toggle="modal" data-bs-target="#addActivityModal">
+                            <i class="fa-solid fa-plus me-2"></i>Tambah Aktivitas
+                        </button>
+                    </div>
+                    <div class="foundation-list">
+                        @forelse($yayasan->activityYayasan as $activityYayasan)
+                            <article class="foundation-media-card foundation-manage-card">
+                                <img src="{{ \Illuminate\Support\Facades\Storage::url($activityYayasan->image ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $activityYayasan->title }}">
+                                <div>
+                                    <span>Aktivitas Yayasan</span>
+                                    <h3>{{ $activityYayasan->title }}</h3>
+                                    <p>{{ $activityYayasan->description }}</p>
+                                </div>
+                                <div class="pd-card-actions">
+                                    <button id="btn-edit-activity#{{ $activityYayasan->id }}" class="btn btn-outline-primary btn-edit-activity" data-bs-toggle="modal" data-bs-target="#editActivityModal" aria-label="Ubah aktivitas"><i class="fa-sharp fa-solid fa-pen"></i></button>
+                                    <button id="btn-delete-activity#{{ $activityYayasan->id }}" class="btn btn-outline-danger btn-delete-activity" aria-label="Hapus aktivitas"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </article>
+                        @empty
+                            <div class="pd-empty-state">Aktivitas yayasan belum tersedia.</div>
+                        @endforelse
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="pills-contact" role="tabpanel" aria-labelledby="pills-contact-tab">
+                    <div class="foundation-contact-grid">
+                        <div class="foundation-contact-item">
+                            <i class="fa fa-location-dot"></i>
+                            <span>Alamat</span>
+                            <strong>{{ $yayasan->address }}</strong>
+                        </div>
+                        <div class="foundation-contact-item">
+                            <i class="fa-solid fa-phone"></i>
+                            <span>Nomor Telepon</span>
+                            <strong>{{ $yayasan->contact }}</strong>
+                        </div>
+                        <div class="foundation-contact-item">
+                            <i class="fa-solid fa-money-check"></i>
+                            <span>Rekening Donasi</span>
+                            <strong>{{ $yayasan->bank_name }} {{ $yayasan->bank_number }}</strong>
+                            <small>a/n {{ $yayasan->bank_owner }}</small>
                         </div>
                     </div>
-                    <div class="tab-pane fade" id="pills-donatur" role="tabpanel" aria-labelledby="pills-donatur-tab">
-                        <div class="py-5 container">
-                            <table id="tbDonatur" class="table table-hover table-responsive" style="outline-width: 1px; outline-color: grey">
-                                <thead>
-                                <tr>
-                                    <th scope="col">Gambar</th>
-                                    <th scope="col">Deskripsi Barang</th>
-                                    <th scope="col">Kondisi Barang</th>
-                                    <th scope="col">Jumlah Barang</th>
-                                    <th scope="col">Nama Pengirim</th>
-                                    <th scope="col">Kurir</th>
-                                    <th scope="col">Resi</th>
-                                    <th scope="col">Status Pengiriman</th>
-                                </tr>
-                                </thead>
-                            </table>
+                    <div class="pd-action-row">
+                        <button class="btn pd-btn-secondary" data-bs-toggle="modal" data-bs-target="#editContactModal">
+                            <i class="fa-sharp fa-solid fa-pen me-2"></i>Ubah Kontak
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="pills-donatur" role="tabpanel" aria-labelledby="pills-donatur-tab">
+                    <div class="pd-tab-toolbar">
+                        <div>
+                            <span class="pd-eyebrow">Donatur</span>
+                            <h2>Daftar Donasi Masuk</h2>
                         </div>
+                    </div>
+                    <div class="pd-table-wrap">
+                        <table id="tbDonatur" class="table table-hover align-middle w-100">
+                            <thead>
+                            <tr>
+                                <th scope="col">Gambar</th>
+                                <th scope="col">Deskripsi Barang</th>
+                                <th scope="col">Kondisi Barang</th>
+                                <th scope="col">Jumlah Barang</th>
+                                <th scope="col">Nama Pengirim</th>
+                                <th scope="col">Kurir</th>
+                                <th scope="col">Resi</th>
+                                <th scope="col">Status Pengiriman</th>
+                            </tr>
+                            </thead>
+                        </table>
                     </div>
                 </div>
             </div>
-
         </div>
-    </div>
-    </div>
+    </section>
 
     <!-- Modal Add Program -->
     <div class="modal fade" id="addProgramModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
@@ -252,7 +261,7 @@
         <div class="modal-dialog modal-dialog-centered" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLongTitle">Tambah Aktivitas Baruy</h5>
+                    <h5 class="modal-title" id="exampleModalLongTitle">Tambah Aktivitas Baru</h5>
 
 
                     <i class="fa-solid fa-xmark close pointer-event"  data-bs-dismiss="modal"></i>
@@ -590,6 +599,16 @@
     <script>
         $(document).ready(function(e) {
             const noImageSrc = '{{ asset('/storage/images/noimage.png') }}';
+            const activeHash = window.location.hash;
+            if (activeHash) {
+                const tabTrigger = $('.pd-profile-tabs a[href="' + activeHash + '"]');
+                if (tabTrigger.length) {
+                    $('.pd-profile-tabs .nav-link').removeClass('active').attr('aria-selected', 'false');
+                    $('.foundation-tab-content .tab-pane').removeClass('show active');
+                    tabTrigger.addClass('active').attr('aria-selected', 'true');
+                    $(activeHash).addClass('show active');
+                }
+            }
 
             var programList = {};
             var program = {};
@@ -1008,7 +1027,7 @@
                     success: (data) => {
                         if(data.success) {
                             swal.fire({
-                                title: 'Activity Yayasan Berhasil Ditambahkan',
+                                title: 'Aktivitas Yayasan Berhasil Ditambahkan',
                                 text: data.message,
                                 icon: 'success',
                                 confirmButtonText: 'OK'
@@ -1019,7 +1038,7 @@
                             });
                         } else {
                             swal.fire({
-                                title: 'Activity Yayasan Gagal Ditambahkan',
+                                title: 'Aktivitas Yayasan Gagal Ditambahkan',
                                 text: data.message,
                                 icon: 'error',
                                 confirmButtonText: 'OK'
@@ -1093,7 +1112,7 @@
                     {data: 'deskripsi_barang', title: 'Deskripsi Barang'},
                     {data: 'kondisi', title: 'Kondisi Barang'},
                     {data: 'jumlah', title: 'Jumlah Barang'},
-                    {data: 'nama_pengirim', title: 'Nana Pengirim'},
+                    {data: 'nama_pengirim', title: 'Nama Pengirim'},
                     {data: 'kurir', title: 'Kurir'},
                     {data: 'resi', title: 'Resi'},
                     {data: 'status', title: 'Status Pengiriman'},

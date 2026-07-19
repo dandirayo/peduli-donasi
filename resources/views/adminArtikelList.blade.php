@@ -1,34 +1,49 @@
 @extends('layouts.app')
 
-@section('content')
-    <div class="backgroundPrimary py-5">
-        <div class="container p-1">
-            <h1 style="color: white">Article Dashboard</h1>
+@section('title', 'Admin - Artikel')
 
+@section('content')
+    <section class="pd-page-hero pd-admin-hero">
+        <div class="container">
+            <span class="pd-eyebrow">Admin</span>
+            <h1>Manajemen Artikel</h1>
+            <p>Kelola artikel edukasi dan inspirasi untuk halaman publik Peduli Donasi.</p>
             <div class="mt-3">
-                <a type="button" href="{{ route('adminArticleNew') }}" class="btn btn-light btn-lg btn-block rounded-pill paddingButton" style="font-size: 15px">
-                    <i class="fa-solid fa-plus" style="margin-right: 10px"></i>
-                    Post New Article
+                <a href="{{ route('adminArticleNew') }}" class="btn pd-btn-light">
+                    <i class="fa-solid fa-plus me-2"></i>Tambah Artikel
                 </a>
             </div>
-
         </div>
+    </section>
 
-    </div>
+    <section class="pd-section">
+        <div class="container">
+            @if(session('status'))
+                <div class="alert alert-success">{{ session('status') }}</div>
+            @endif
 
-    <div class="my-5 container">
-        <table id="tbArtikel" class="table table-hover table-responsive" style="outline-width: 1px; outline-color: grey">
-            <thead>
-            <tr>
-                <th scope="col">Judul Artikel</th>
-                <th scope="col">Deskripsi</th>
-                <th scope="col">Tanggal Dibuat</th>
-                <th scope="col"></th>
-            </tr>
-            </thead>
-        </table>
-    </div>
-
+            <div class="pd-panel">
+                <div class="pd-panel-header">
+                    <div>
+                        <span class="pd-eyebrow">Konten</span>
+                        <h2>Daftar Artikel</h2>
+                    </div>
+                </div>
+                <div class="pd-table-wrap">
+                    <table id="tbArtikel" class="table table-hover align-middle w-100">
+                        <thead>
+                        <tr>
+                            <th scope="col">Judul Artikel</th>
+                            <th scope="col">Deskripsi</th>
+                            <th scope="col">Tanggal Dibuat</th>
+                            <th scope="col">Aksi</th>
+                        </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
 @endsection
 
 @section('topScript')
@@ -41,32 +56,29 @@
 @section('js')
     <script>
         $(document).ready(function(e) {
-            var articleTable = $('#tbArtikel').DataTable({
+            $('#tbArtikel').DataTable({
                 processing: true,
                 ajax: {
                     url: "{{ route('listArticleAdmin') }}"
                 },
                 columnDefs: [
-                    { "width": "20%", "targets": 0 }
+                    { "width": "22%", "targets": 0 }
                 ],
                 columns: [
-                    {
-                        data: 'title',
-                        title: 'Judul Artikel'
-                    },
+                    {data: 'title', title: 'Judul Artikel'},
                     {
                         data: 'description',
                         title: 'Deskripsi',
                         render: function (data, type, row) {
-                            return '<p class="hideOverflowText2">' + data + '</p>';
+                            return '<p class="hideOverflowText2 mb-0">' + data + '</p>';
                         }
                     },
                     {data: 'created_at', title: 'Tanggal Dibuat'},
                     {
                         data: 'id',
-                        title: 'Action',
+                        title: 'Aksi',
                         render: function (data, type, row) {
-                            return '<a href="{{ route('adminArticleDetail') }}' + '?id=' + data + '" class="btn btn-sm btn-success mr-1" data-bs-placement="top" title="Lihat"><i class="nav-icon fas fa-eye"></i></a>';
+                            return '<a href="{{ route('adminArticleDetail') }}' + '?id=' + data + '" class="btn btn-sm button1" data-bs-placement="top" title="Edit"><i class="nav-icon fas fa-pen"></i></a>';
                         },
                         orderable: false,
                         searchable: false,

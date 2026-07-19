@@ -206,10 +206,20 @@ class YayasanController extends Controller
 
         if($yayasan === null) return redirect()->route('daftarYayasan')->withErrors('Anda belum memiliki yayasan, silahkan daftarkan terlebih dahulu!');
 
-
+        $donationCount = Donation::where('yayasan_id', $yayasan->id)->count();
+        $pendingDonationCount = Donation::where('yayasan_id', $yayasan->id)
+            ->whereIn('status', [
+                PeduliDonasiConstants::DONASI_STATUS_MENUNGGU_RESSI,
+                PeduliDonasiConstants::DONASI_STATUS_MENUNGGU_RESSI_LEGACY,
+                PeduliDonasiConstants::DONASI_STATUS_KURIR_PENDING,
+                PeduliDonasiConstants::DONASI_STATUS_MENUNGGU_PICKUP,
+            ])
+            ->count();
 
         return view('yayasanProfile', [
-            'yayasan' => $yayasan
+            'yayasan' => $yayasan,
+            'donationCount' => $donationCount,
+            'pendingDonationCount' => $pendingDonationCount,
         ]);
     }
 

@@ -1,20 +1,26 @@
 @extends('layouts.app')
 
-@section('title', 'Peduli Donasi - Donasi Barang untuk Dampak Nyata')
+@php
+    $settings = $siteSettings ?? \App\Models\SiteSetting::defaultValues();
+    $siteName = $settings['site_name'] ?? 'Peduli Donasi';
+    $heroImagePath = $settings['hero_image'] ?? 'DonationWallpaper.jpg';
+    $heroImageUrl = \Illuminate\Support\Facades\Storage::url($heroImagePath);
+@endphp
+
+@section('title', $siteName . ' - Donasi Barang untuk Dampak Nyata')
 
 @section('content')
-    <section class="pd-hero">
+    <section class="pd-hero" style="background-image: linear-gradient(90deg, rgba(12, 95, 62, 0.88), rgba(22, 140, 91, 0.58)), url('{{ $heroImageUrl }}');">
         <div class="container pd-hero__inner">
             <div class="pd-hero__content">
-                <span class="pd-eyebrow">Donasi barang, dampak nyata</span>
-                <h1>Salurkan barang layak pakai ke yayasan tepercaya.</h1>
+                <span class="pd-eyebrow">{{ $settings['hero_eyebrow'] ?? 'Donasi barang, dampak nyata' }}</span>
+                <h1>{{ $settings['hero_title'] ?? 'Salurkan barang layak pakai ke yayasan tepercaya.' }}</h1>
                 <p>
-                    Peduli Donasi membantu donatur menemukan yayasan yang membutuhkan pakaian,
-                    buku, perlengkapan sekolah, dan barang bermanfaat lain secara aman dan mudah.
+                    {{ $settings['hero_description'] ?? 'Peduli Donasi membantu donatur menemukan yayasan yang membutuhkan pakaian, buku, perlengkapan sekolah, dan barang bermanfaat lain secara aman dan mudah.' }}
                 </p>
                 <div class="pd-hero__actions">
-                    <a href="{{ route('yayasanList') }}" class="btn button1">Mulai Donasi</a>
-                    <a href="#cara-kerja" class="btn pd-btn-secondary">Lihat Cara Kerja</a>
+                    <a href="{{ route('yayasanList') }}" class="btn button1">{{ $settings['hero_primary_cta'] ?? 'Mulai Donasi' }}</a>
+                    <a href="#cara-kerja" class="btn pd-btn-secondary">{{ $settings['hero_secondary_cta'] ?? 'Lihat Cara Kerja' }}</a>
                 </div>
             </div>
         </div>
@@ -26,25 +32,25 @@
                 <div class="col-6 col-lg-3">
                     <div class="pd-stat">
                         <strong>{{ $yayasan->count() }}+</strong>
-                        <span>Yayasan tampil</span>
+                        <span>{{ $settings['impact_foundation_label'] ?? 'Yayasan tampil' }}</span>
                     </div>
                 </div>
                 <div class="col-6 col-lg-3">
                     <div class="pd-stat">
-                        <strong>4</strong>
-                        <span>Kategori utama</span>
+                        <strong>{{ $settings['impact_category_value'] ?? '4' }}</strong>
+                        <span>{{ $settings['impact_category_label'] ?? 'Kategori utama' }}</span>
                     </div>
                 </div>
                 <div class="col-6 col-lg-3">
                     <div class="pd-stat">
-                        <strong>24/7</strong>
-                        <span>Akses donatur</span>
+                        <strong>{{ $settings['impact_access_value'] ?? '24/7' }}</strong>
+                        <span>{{ $settings['impact_access_label'] ?? 'Akses donatur' }}</span>
                     </div>
                 </div>
                 <div class="col-6 col-lg-3">
                     <div class="pd-stat">
-                        <strong>Aman</strong>
-                        <span>Alur terverifikasi</span>
+                        <strong>{{ $settings['impact_trust_value'] ?? 'Aman' }}</strong>
+                        <span>{{ $settings['impact_trust_label'] ?? 'Alur terverifikasi' }}</span>
                     </div>
                 </div>
             </div>
@@ -146,10 +152,9 @@
         <div class="container">
             <div class="pd-story-band__content">
                 <span class="pd-eyebrow">Cerita dampak</span>
-                <h2>Satu barang yang tersimpan di rumah bisa menjadi awal yang berarti bagi orang lain.</h2>
+                <h2>{{ $settings['story_title'] ?? 'Satu barang yang tersimpan di rumah bisa menjadi awal yang berarti bagi orang lain.' }}</h2>
                 <p>
-                    Setiap donasi barang membantu yayasan memenuhi kebutuhan harian penerima manfaat,
-                    mulai dari pendidikan, pakaian, hingga dukungan kegiatan sosial.
+                    {{ $settings['story_description'] ?? 'Setiap donasi barang membantu yayasan memenuhi kebutuhan harian penerima manfaat, mulai dari pendidikan, pakaian, hingga dukungan kegiatan sosial.' }}
                 </p>
                 <a href="{{ route('forum') }}" class="btn pd-btn-light">Buka Forum</a>
             </div>
@@ -218,9 +223,9 @@
 
     <section class="pd-final-cta">
         <div class="container">
-            <h2>Siap menyalurkan barang bermanfaat hari ini?</h2>
-            <p>Pilih yayasan, lengkapi detail barang, dan mulai dampak baik dari rumah.</p>
-            <a href="{{ route('yayasanList') }}" class="btn pd-btn-light">Mulai Donasi</a>
+            <h2>{{ $settings['final_cta_title'] ?? 'Siap menyalurkan barang bermanfaat hari ini?' }}</h2>
+            <p>{{ $settings['final_cta_description'] ?? 'Pilih yayasan, lengkapi detail barang, dan mulai dampak baik dari rumah.' }}</p>
+            <a href="{{ route('yayasanList') }}" class="btn pd-btn-light">{{ $settings['final_cta_button'] ?? 'Mulai Donasi' }}</a>
         </div>
     </section>
 @endsection

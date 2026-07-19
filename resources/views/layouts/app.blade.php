@@ -1,3 +1,19 @@
+@php
+    $settings = $siteSettings ?? \App\Models\SiteSetting::defaultValues();
+    $siteName = $settings['site_name'] ?? config('app.name', 'Peduli Donasi');
+    $metaDescription = $settings['meta_description'] ?? 'Peduli Donasi adalah platform donasi barang yang mempertemukan donatur dengan yayasan tepercaya.';
+    $logoPath = $settings['logo_image'] ?? 'LogoGreen.png';
+    $currentUser = Auth::user();
+    $currentYayasan = null;
+
+    if ($currentUser !== null && (int) $currentUser->role_id === 3) {
+        try {
+            $currentYayasan = \App\Models\Yayasan::where('user_id', $currentUser->id)->first();
+        } catch (\Throwable $e) {
+            $currentYayasan = null;
+        }
+    }
+@endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -6,12 +22,12 @@
 
     <!-- CSRF Token -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="Peduli Donasi adalah platform donasi barang yang mempertemukan donatur dengan yayasan tepercaya.">
+    <meta name="description" content="{{ $metaDescription }}">
     <meta name="theme-color" content="#168C5B">
-    <meta property="og:title" content="{{ config('app.name', 'Peduli Donasi') }}">
-    <meta property="og:description" content="Donasikan barang layak pakai kepada yayasan yang membutuhkan.">
+    <meta property="og:title" content="{{ $siteName }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
 
-    <title>@yield('title', config('app.name', 'Peduli Donasi'))</title>
+    <title>@yield('title', $siteName)</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
 
     <!-- Scripts -->
@@ -50,7 +66,7 @@
     <nav class="navbar navbar-expand-md navbar-light sticky-top site-navbar">
         <div class="container">
             <a class="navbar-brand" href="{{ url('/') }}">
-                <img id="logoNav" class="d-block" src="{{ asset('storage/LogoGreen.png') }}" alt="Peduli Donasi" style="height: 50px">
+                <img id="logoNav" class="d-block" src="{{ \Illuminate\Support\Facades\Storage::url($logoPath) }}" onerror="this.onerror=null; this.src='{{ asset('storage/LogoGreen.png') }}'" alt="{{ $siteName }}" style="height: 50px">
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Buka navigasi">
                 <span class="navbar-toggler-icon"></span>
@@ -58,13 +74,67 @@
 
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <!-- Left Side Of Navbar -->
-                @if(Auth::user() !== null && Auth::user()->role_id == 1)
+                @if($currentUser !== null && (int) $currentUser->role_id === 1)
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ route('adminHome') }}">Data Yayasan</a>
+                            <a class="nav-link" href="{{ route('adminHome') }}">Dashboard</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ route('adminArticleHome') }}">Data Artikel</a>
+                            <a class="nav-link" href="{{ route('adminYayasanAccounts') }}">Yayasan</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('adminArticleHome') }}">Artikel</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('adminFaqHome') }}">FAQ</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('adminKategoriDonasiHome') }}">Kategori</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('adminWebsiteSettings') }}">Website</a>
+                        </li>
+                    </ul>
+                @elseif($currentUser !== null && (int) $currentUser->role_id === 3)
+                    <ul class="navbar-nav me-auto">
+                        @if($currentYayasan === null)
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('daftarYayasan') }}">Daftar Yayasan</a>
+                            </li>
+                        @else
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('profileYayasan') }}">Dashboard Yayasan</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('profileYayasan') }}#pills-programme">Program</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('profileYayasan') }}#pills-activity">Aktivitas</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('profileYayasan') }}#pills-donatur">Donasi Masuk</a>
+                            </li>
+                        @endif
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('forum') }}">Forum</a>
+                        </li>
+                    </ul>
+                @elseif($currentUser !== null && (int) $currentUser->role_id === 2)
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('yayasanList') }}">Cari Yayasan</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('profileDonatur') }}">Histori Donasi</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('artikelList') }}">Artikel</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('faq') }}">FAQ</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('forum') }}">Forum</a>
                         </li>
                     </ul>
                 @else
@@ -102,16 +172,16 @@
                     @else
                         <li class="nav-item dropdown">
                             <a id="navbarDropdown" class="nav-link" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
-                                {{ Auth::user()->name }}
+                                {{ $currentUser->name }}
                             </a>
 
                             <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                                @if(Auth::user()->role_id==2)
+                                @if((int) $currentUser->role_id === 2)
                                     <a class="dropdown-item" href="{{ route('profileDonatur')  }}">
                                         Profil Donatur
                                     </a>
-                                @elseif(Auth::user()->role_id==3)
-                                    @if(\App\Models\Yayasan::where('user_id', Auth::user()->id)->first() === null)
+                                @elseif((int) $currentUser->role_id === 3)
+                                    @if($currentYayasan === null)
                                         <a class="dropdown-item" href="{{ route('daftarYayasan')  }}">
                                             Daftar Yayasan
                                         </a>
@@ -163,7 +233,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-8 col-sm-6 col-xs-12">
-                    <p class="copyright-text">&copy; {{ date('Y') }} Peduli Donasi. Platform donasi barang untuk menghubungkan donatur dan yayasan.</p>
+                    <p class="copyright-text">&copy; {{ date('Y') }} {{ $siteName }}. {{ $settings['footer_text'] ?? 'Platform donasi barang untuk menghubungkan donatur dan yayasan.' }}</p>
                 </div>
 
                 <div class="col-md-4 col-sm-6 col-xs-12">

@@ -15,7 +15,7 @@
                         by {{ $article->user->name }}
                     </div>
                 </div>
-                <img src="{{ asset('/storage/images/article/' . $article->image) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="mb-4 mt-5" style="width: 100%; height: 500px; object-fit: cover">
+                <img src="{{ \Illuminate\Support\Facades\Storage::url($article->image ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="mb-4 mt-5" style="width: 100%; height: 500px; object-fit: cover">
                 <div class="mb-5">
                     {{ $article->description }}
                 </div>

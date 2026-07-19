@@ -17,7 +17,7 @@ class HomeController extends Controller
      */
     public function index(Request $request)
     {
-        if($request->user() !== null && $request->user()->role_id === 1) return redirect()->route('adminHome');
+        if($request->user() !== null && $request->user()->role_id === 1 && !$request->boolean('preview')) return redirect()->route('adminHome');
 
         $yayasan = Yayasan::with([
             'kategoriDonasiYayasan' => function($q) {

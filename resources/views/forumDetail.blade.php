@@ -1,93 +1,67 @@
 @extends('layouts.app')
 
+@section('title', 'Detail Forum - Peduli Donasi')
+
 @section('content')
-    <div class="backgroundSec">
-        <div class="container p-5">
-            <div class="boxShadow p-5 mb-5" style="min-height: max-content; border-radius: 20px;">
-                <div class="displayText1 py-4" style="font-size: 30px">{{ $discussion->title }}</div>
-                <div class="d-flex flex-row">
-                    <div>
-                        <div style="border-radius: 25%; background-color: grey; height: 50px; width: 50px; margin-left: 12px">
-                            <img src="{{ asset('/storage/profile-images') . $discussion->user->image }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" style="border-radius: 25%; width: 100%; height: 100%; object-fit: cover">
-                        </div>
-                        <div class="centerItem" style="color:white; border-radius: 30%; background-color: lightseagreen; height: 30px; width: 30px; position: absolute; z-index: 1; margin-top:-20px">
-                            <i class="fa fa-user"></i>
-                        </div>
+    <section class="pd-dashboard-page">
+        <div class="container">
+            <article class="pd-forum-detail-card">
+                <div class="pd-forum-detail-header">
+                    <span class="pd-eyebrow">Diskusi</span>
+                    <div class="pd-forum-badge-row">
+                        <span class="pd-forum-theme-badge">
+                            <i class="fa-solid {{ $discussion->themeIcon() }}"></i>{{ $discussion->themeLabel() }}
+                        </span>
+                        <span class="pd-forum-role-badge {{ $discussion->user->roleBadgeClass() }}">
+                            {{ $discussion->user->roleLabel() }}
+                        </span>
                     </div>
-
-                    <div class="d-flex flex-column px-3">
-                        <div class="fw-bold displayText2">
-                            {{ $discussion->user->name }}
-                        </div>
-                        <div class="time-ago" style="color: grey">
-                            {{ $discussion->created_at }}
-                        </div>
-                    </div>
-                </div>
-                <div class="displayText2 py-4">
-                    {{ $discussion->discussion_text }}
-                </div>
-
-                <hr>
-                <div class="fw-bold displayText2">
-                    Comments ({{ $discussion->discussionDetail->count() }})
-                </div>
-
-                {{--                comments--}}
-
-                @foreach($discussion->discussionDetail as $discussionDetail)
-                    <div class="d-flex flex-row mt-4">
-                        <div>
-                            <div style="border-radius: 25%; background-color: grey; height: 50px; width: 50px; margin-left: 12px">
-                                <img src="{{ asset('/storage/profile-images') . $discussionDetail->user->image }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" style="border-radius: 25%; width: 100%; height: 100%; object-fit: cover">
-                            </div>
-                            <div class="centerItem" style="color:white; border-radius: 30%; background-color: lightseagreen; height: 30px; width: 30px; position: absolute; z-index: 1; margin-top:-20px">
-                                <i class="fa fa-user"></i>
-                            </div>
-                        </div>
-
-                        <div class="d-flex flex-column px-3 w-100">
-                            <div class="fw-bold displayText2">
-                                {{ $discussionDetail->user->name }}
-                            </div>
-                            <div class="time-ago" style="color: grey">
-                                {{ $discussionDetail->created_at }}
-                            </div>
-
-
-                            <div class="displayText2 mb-4">
-                                {{ $discussionDetail->discussion_text }}
-                            </div>
-
-
-                            <hr>
-                        </div>
-                    </div>
-                @endforeach
-
-                <div class="d-flex flex-row mt-4">
-                    <div >
-                        <div style="border-radius: 25%; background-color: grey; height: 50px; width: 50px; margin-left: 12px">
-                        </div>
-                        <div class="centerItem" style="color:white; border-radius: 30%; background-color: lightseagreen; height: 30px; width: 30px; position: absolute; z-index: 1; margin-top:-20px">
-                            <i class="fa fa-user"></i>
-                        </div>
-                    </div>
-
-                    <div class="w-100 px-3">
-                        <form class="p-3" method="post" id="formInputComment" enctype="multipart/form-data">
-                            @csrf
-                            <textarea id="discussion_text" name="discussion_text" class="w-100 form-control displayText2" value="" rows="4" placeholder="Write your thoughts here..." style="background-color: white"></textarea>
-                            <div class="py-3 flexEnd">
-                                <button type="submit" form="formInputComment" class="btn button1">Submit Komen Baru</button>
-                            </div>
-                        </form>
+                    <h1>{{ $discussion->title }}</h1>
+                    <div class="pd-forum-meta">
+                        <span>{{ $discussion->user->name }}</span>
+                        <span class="time-ago">{{ $discussion->created_at }}</span>
                     </div>
                 </div>
 
-            </div>
+                <p class="pd-forum-body">{{ $discussion->discussion_text }}</p>
+
+                <div class="pd-comment-section">
+                    <h2>Komentar ({{ $discussion->discussionDetail->count() }})</h2>
+
+                    @foreach($discussion->discussionDetail as $discussionDetail)
+                        <div class="pd-comment-item">
+                            <img src="{{ $discussionDetail->user->image ? \Illuminate\Support\Facades\Storage::url($discussionDetail->user->image) : asset('/storage/images/noUserimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noUserimage.png') }}'" alt="{{ $discussionDetail->user->name }}">
+                            <div>
+                                <div class="pd-comment-head">
+                                    <strong>{{ $discussionDetail->user->name }}</strong>
+                                    <span class="pd-forum-role-badge {{ $discussionDetail->user->roleBadgeClass() }}">
+                                        {{ $discussionDetail->user->roleLabel() }}
+                                    </span>
+                                </div>
+                                <span class="time-ago">{{ $discussionDetail->created_at }}</span>
+                                <p>{{ $discussionDetail->discussion_text }}</p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                @auth
+                    <form class="pd-comment-form" method="post" id="formInputComment" enctype="multipart/form-data">
+                        @csrf
+                        <label for="discussion_text">Tambah Komentar</label>
+                        <textarea id="discussion_text" name="discussion_text" class="form-control" rows="4" placeholder="Tulis komentar Anda"></textarea>
+                        <div class="d-flex justify-content-end mt-3">
+                            <button type="submit" form="formInputComment" class="btn button1">Kirim Komentar</button>
+                        </div>
+                    </form>
+                @else
+                    <div class="pd-empty-state">
+                        Silakan masuk untuk menambahkan komentar.
+                    </div>
+                @endauth
+            </article>
         </div>
-    </div>
+    </section>
 @endsection
 
 @section('js')
@@ -110,7 +84,7 @@
                     success: (data) => {
                         if(data.success) {
                             swal.fire({
-                                title: 'Komen Baru Berhasil Dibuat',
+                                title: 'Komentar Berhasil Dibuat',
                                 text: data.message,
                                 icon: 'success',
                                 confirmButtonText: 'OK'
@@ -121,16 +95,20 @@
                             });
                         } else {
                             swal.fire({
-                                title: 'Komen Baru Gagal Dibuat',
+                                title: 'Komentar Gagal Dibuat',
                                 text: data.message,
                                 icon: 'error',
                                 confirmButtonText: 'OK'
-                            }).then((result) => {
-                                if(result.isConfirmed) {
-
-                                }
                             });
                         }
+                    },
+                    error: () => {
+                        swal.fire({
+                            title: 'Komentar Gagal Dibuat',
+                            text: 'Periksa kembali isi komentar.',
+                            icon: 'error',
+                            confirmButtonText: 'OK'
+                        });
                     }
                 });
             });
