@@ -15,56 +15,70 @@ class DiscussionDetailSeeder extends Seeder
      */
     public function run()
     {
-        DB::table('discussion_details')->insert([
+        $now = Carbon::now()->format('Y-m-d H:i:s');
+
+        foreach ([
             [
+                'id' => 1,
                 'discussion_id' => 1,
                 'user_id' => 2,
-                'discussion_text' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-                'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
-                'updated_at' => Carbon::now()->format('Y-m-d H:i:s')
+                'discussion_text' => 'Masih dibutuhkan, terutama ukuran anak sekolah dasar. Jika memungkinkan, pisahkan pakaian berdasarkan ukuran dan pastikan kondisinya bersih.',
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
             [
+                'id' => 2,
                 'discussion_id' => 1,
                 'user_id' => 14,
-                'discussion_text' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-                'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
-                'updated_at' => Carbon::now()->format('Y-m-d H:i:s')
+                'discussion_text' => 'Baik, nanti saya foto dulu barangnya dan isi data donasi lewat halaman yayasan agar bisa diproses.',
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
             [
+                'id' => 3,
                 'discussion_id' => 1,
+                'user_id' => 3,
+                'discussion_text' => 'Kami juga menerima pakaian anak, tetapi untuk minggu ini prioritas kami adalah seragam sekolah dan jaket.',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'id' => 4,
+                'discussion_id' => 2,
+                'user_id' => 3,
+                'discussion_text' => 'Kami punya stok buku tulis baru dari kegiatan donasi sebelumnya. Bisa bantu sebagian kebutuhan kelas bimbingan sore.',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'id' => 5,
+                'discussion_id' => 2,
+                'user_id' => 14,
+                'discussion_text' => 'Saya bisa menambahkan pensil warna dan tas sekolah bekas yang kondisinya masih bagus.',
+                'created_at' => $now,
+                'updated_at' => $now,
+            ],
+            [
+                'id' => 6,
+                'discussion_id' => 2,
                 'user_id' => 2,
-                'discussion_text' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-                'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
-                'updated_at' => Carbon::now()->format('Y-m-d H:i:s')
+                'discussion_text' => 'Terima kasih. Barang bisa dikirim langsung ke alamat yayasan atau dijadwalkan penjemputan melalui fitur donasi.',
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
             [
-                'discussion_id' => 2,
-                'user_id' => 3,
-                'discussion_text' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-                'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
-                'updated_at' => Carbon::now()->format('Y-m-d H:i:s')
-            ],
-            [
-                'discussion_id' => 2,
+                'id' => 7,
+                'discussion_id' => 3,
                 'user_id' => 14,
-                'discussion_text' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-                'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
-                'updated_at' => Carbon::now()->format('Y-m-d H:i:s')
+                'discussion_text' => 'Tipsnya membantu. Saya biasanya lupa memberi label ukuran pakaian, jadi proses sortir pasti lebih lama.',
+                'created_at' => $now,
+                'updated_at' => $now,
             ],
-            [
-                'discussion_id' => 2,
-                'user_id' => 3,
-                'discussion_text' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-                'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
-                'updated_at' => Carbon::now()->format('Y-m-d H:i:s')
-            ],
-            [
-                'discussion_id' => 2,
-                'user_id' => 14,
-                'discussion_text' => 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.',
-                'created_at' => Carbon::now()->format('Y-m-d H:i:s'),
-                'updated_at' => Carbon::now()->format('Y-m-d H:i:s')
-            ],
-        ]);
+        ] as $discussionDetail) {
+            DB::table('discussion_details')->updateOrInsert(
+                ['id' => $discussionDetail['id']],
+                $discussionDetail
+            );
+        }
     }
 }
