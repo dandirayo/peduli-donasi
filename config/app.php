@@ -56,6 +56,8 @@ return [
 
     'kurir_sim_url' => env('KURIR_SIMULATOR_URL', null),
 
+    'demo_mode' => (bool) env('APP_DEMO_MODE', false),
+
     'asset_url' => env('ASSET_URL', null),
 
     /*

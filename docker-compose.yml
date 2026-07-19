@@ -1,33 +1,86 @@
-version: "3.7"
 services:
   app:
     build:
-      args:
-        user: sirzechs
-        uid: 1000
-      context: ./
+      context: .
       dockerfile: Dockerfile
-    image: pedulidonasi
-    container_name: pedulidonasi-app
+      target: app
+    image: peduli-donasi-app
     restart: unless-stopped
-    working_dir: /var/www/
+    environment:
+      APP_NAME: ${APP_NAME:-Peduli Donasi}
+      APP_ENV: ${APP_ENV:-production}
+      APP_KEY: ${APP_KEY:?APP_KEY wajib diisi}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_URL: ${APP_URL:-http://localhost:8000}
+      APP_DEMO_MODE: ${APP_DEMO_MODE:-true}
+      LOG_CHANNEL: ${LOG_CHANNEL:-stack}
+      LOG_DEPRECATIONS_CHANNEL: ${LOG_DEPRECATIONS_CHANNEL:-null}
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
+      DB_CONNECTION: ${DB_CONNECTION:-mysql}
+      DB_HOST: ${DB_HOST:-127.0.0.1}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_DATABASE: ${DB_DATABASE:-peduli_donasi}
+      DB_USERNAME: ${DB_USERNAME:-peduli_donasi}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      BROADCAST_DRIVER: ${BROADCAST_DRIVER:-log}
+      CACHE_DRIVER: ${CACHE_DRIVER:-file}
+      FILESYSTEM_DRIVER: ${FILESYSTEM_DRIVER:-local}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-sync}
+      SESSION_DRIVER: ${SESSION_DRIVER:-file}
+      SESSION_LIFETIME: ${SESSION_LIFETIME:-120}
+      MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_ENCRYPTION: ${MAIL_ENCRYPTION:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Peduli Donasi}
+      REDIS_HOST: ${REDIS_HOST:-127.0.0.1}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-null}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-us-east-1}
+      AWS_BUCKET: ${AWS_BUCKET:-}
+      AWS_USE_PATH_STYLE_ENDPOINT: ${AWS_USE_PATH_STYLE_ENDPOINT:-false}
+      PUSHER_APP_ID: ${PUSHER_APP_ID:-}
+      PUSHER_APP_KEY: ${PUSHER_APP_KEY:-}
+      PUSHER_APP_SECRET: ${PUSHER_APP_SECRET:-}
+      PUSHER_APP_CLUSTER: ${PUSHER_APP_CLUSTER:-mt1}
+      MIX_PUSHER_APP_KEY: ${MIX_PUSHER_APP_KEY:-}
+      MIX_PUSHER_APP_CLUSTER: ${MIX_PUSHER_APP_CLUSTER:-mt1}
+      KURIR_SIMULATOR_URL: ${KURIR_SIMULATOR_URL:-}
     volumes:
-      - ./:/var/www
+      - peduli_donasi_storage:/var/www/storage
     networks:
-      - pedulidonasi
+      - peduli_donasi
 
   nginx:
-    image: nginx:1.17-alpine
-    container_name: pedulidonasi-nginx
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: nginx
+    image: peduli-donasi-nginx
     restart: unless-stopped
+    depends_on:
+      - app
     ports:
-      - 8000:80
+      - "${APP_PORT:-8000}:80"
     volumes:
-      - ./:/var/www
-      - ./docker-compose/nginx/peduli-donasi.conf:/etc/nginx/conf.d/default.conf
+      - peduli_donasi_storage:/var/www/storage:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     networks:
-      - pedulidonasi
+      - peduli_donasi
 
 networks:
-  pedulidonasi:
+  peduli_donasi:
     driver: bridge
+
+volumes:
+  peduli_donasi_storage:

@@ -22,6 +22,13 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('welcome');
+Route::get('/health', function () {
+    return response()->json([
+        'status' => 'ok',
+        'app' => config('app.name'),
+        'environment' => config('app.env'),
+    ]);
+})->name('health');
 Route::get('/faq', [FaqController::class, 'index'])->name('faq');
 
 Route::middleware('role:notAdmin')->group(function () {
