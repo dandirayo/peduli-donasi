@@ -8,7 +8,7 @@
             <div class="col-sm-12 col-lg-9 donationContent">
                 <div class="leftBorder foundation-header foundation-header-modern">
                     <div class="foundation-header-logo">
-                        <img src="{{ \Illuminate\Support\Facades\Storage::url($yayasan->logo ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="Logo {{ $yayasan->name }}">
+                        <img src="{{ \App\Support\MediaUrl::storage($yayasan->logo) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="Logo {{ $yayasan->name }}">
                     </div>
                     <div class="foundation-header-copy">
                         <span class="pd-eyebrow">Yayasan Terverifikasi</span>
@@ -22,20 +22,20 @@
                             @if($yayasan->programYayasan->count())
                                 @foreach($yayasan->programYayasan as $key => $programYayasan)
                                     <div class="carousel-item {{ $key==0 ? 'active' : '' }}">
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::url($programYayasan->image ?: 'images/noimage.png') }}" class="border15 foundation-carousel-img" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"  style="width: 100%; height: 500px; object-fit: cover">
+                                        <img src="{{ \App\Support\MediaUrl::storage($programYayasan->image) }}" class="border15 foundation-carousel-img" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $programYayasan->title }}">
                                     </div>
                                 @endforeach
                             @endif
                             @if($yayasan->activityYayasan->count())
                                 @foreach($yayasan->activityYayasan as $key => $activityYayasan)
                                     <div class="carousel-item {{ ($yayasan->programYayasan->count()==0 && $key==0 ? 'active' : '') }}">
-                                        <img src="{{ \Illuminate\Support\Facades\Storage::url($activityYayasan->image ?: 'images/noimage.png') }}" class="border15 foundation-carousel-img" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"  style="width: 100%; height: 500px; object-fit: cover">
+                                        <img src="{{ \App\Support\MediaUrl::storage($activityYayasan->image) }}" class="border15 foundation-carousel-img" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $activityYayasan->title }}">
                                     </div>
                                 @endforeach
                             @endif
                         @else
                             <div class="carousel-item active">
-                                <img src="" class="border15 foundation-carousel-img" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"  style="width: 100%; height: 500px; object-fit: cover">
+                                <img src="{{ asset('/storage/images/noimage.png') }}" class="border15 foundation-carousel-img" alt="Belum ada foto program atau aktivitas">
                             </div>
                         @endif
                     </div>
@@ -76,7 +76,7 @@
                                 <div class="foundation-list">
                                     @foreach($yayasan->programYayasan as $programYayasan)
                                         <article class="foundation-media-card">
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($programYayasan->image ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $programYayasan->title }}">
+                                            <img src="{{ \App\Support\MediaUrl::storage($programYayasan->image) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $programYayasan->title }}">
                                             <div>
                                                 <span>Program Yayasan</span>
                                                 <h3>{{ $programYayasan->title }}</h3>
@@ -94,7 +94,7 @@
                                 <div class="foundation-list">
                                     @foreach($yayasan->activityYayasan as $activityYayasan)
                                         <article class="foundation-media-card">
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::url($activityYayasan->image ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $activityYayasan->title }}">
+                                            <img src="{{ \App\Support\MediaUrl::storage($activityYayasan->image) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $activityYayasan->title }}">
                                             <div>
                                                 <span>Aktivitas Yayasan</span>
                                                 <h3>{{ $activityYayasan->title }}</h3>
@@ -156,7 +156,7 @@
                         </div>
                         @auth()
                             @if(Auth::user()->role_id==2)
-                                <a href=""  class="btn w-100 button1" data-bs-toggle="modal" data-bs-target="#exampleModalCenter">Donasi Barang</a>
+                                <button type="button" class="btn w-100 button1" data-bs-toggle="modal" data-bs-target="#exampleModalCenter">Donasi Barang</button>
                             @endif
                         @else
                             <a href="{{ route('login') }}" class="btn w-100 button1">Masuk untuk Donasi</a>
@@ -177,7 +177,7 @@
                             <h5 class="modal-title" id="exampleModalLongTitle">Form Donasi Barang</h5>
 
 
-                            <i class="fa-solid fa-xmark close pointer-event"  data-bs-dismiss="modal"></i>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                         </div>
                         <div class="modal-body">
                             <form class="p-3" method="post" id="formInputDonation" enctype="multipart/form-data">
@@ -210,7 +210,7 @@
                                                 </div>
 
                                             </div>
-                                            <input class="form-control d-none inputImage" onchange="changeImage(this)" id="image1" name="image1" type="file">
+                                            <input class="form-control d-none inputImage" onchange="changeImage(this)" id="image1" name="image1" type="file" accept="image/*" required>
                                         </div>
                                         <div class="imageContainer">
                                             <div class="addImage centerItem">
@@ -236,7 +236,7 @@
                                                 </div>
 
                                             </div>
-                                            <input class="form-control d-none inputImage" onchange="changeImage(this)" id="image2" name="image2" type="file">
+                                            <input class="form-control d-none inputImage" onchange="changeImage(this)" id="image2" name="image2" type="file" accept="image/*">
                                         </div>
                                         <div class="imageContainer">
                                             <div class="addImage centerItem">
@@ -262,28 +262,28 @@
                                                 </div>
 
                                             </div>
-                                            <input class="form-control d-none inputImage" onchange="changeImage(this)" id="image3" name="image3" type="file">
+                                            <input class="form-control d-none inputImage" onchange="changeImage(this)" id="image3" name="image3" type="file" accept="image/*">
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="form-group pt-3">
                                     <label for="nama_pengirim">Nama Lengkap</label>
-                                    <input type="text" class="form-control" id="nama_pengirim" name="nama_pengirim" placeholder="Masukkan nama lengkap">
+                                    <input type="text" class="form-control" id="nama_pengirim" name="nama_pengirim" placeholder="Masukkan nama lengkap" required>
                                 </div>
 
                                 <div class="form-group pt-3">
                                     <label for="alamat_pengirim">Alamat Pengirim</label>
-                                    <input type="text" class="form-control" id="alamat_pengirim" name="alamat_pengirim" placeholder="Masukkan alamat pengirim">
+                                    <input type="text" class="form-control" id="alamat_pengirim" name="alamat_pengirim" placeholder="Masukkan alamat pengirim" required>
                                 </div>
 
                                 <div class="form-group pt-3">
                                     <label for="no_tlp_pengirim">Nomor Telepon</label>
-                                    <input type="text" class="form-control" id="no_tlp_pengirim" name="no_tlp_pengirim" placeholder="Masukkan nomor telepon">
+                                    <input type="text" class="form-control" id="no_tlp_pengirim" name="no_tlp_pengirim" placeholder="Masukkan nomor telepon" required>
                                 </div>
                                 <div class="form-group pt-3">
                                     <label for="exampleFormControlSelect1">Tujuan Donasi</label>
-                                    <select class="btn dropdown-toggle w-100 text-start btn-outline-secondary" id="tujuan_donasi" name="tujuan_donasi">
+                                    <select class="form-select" id="tujuan_donasi" name="tujuan_donasi" required>
                                         <option>Amal</option>
                                         <option>Pendidikan</option>
                                         <option>Kebutuhan harian</option>
@@ -294,7 +294,7 @@
 
                                 <div class="form-group pt-3">
                                     <label for="exampleFormControlSelect1">Kondisi Barang</label>
-                                    <select class="btn dropdown-toggle w-100 text-start btn-outline-secondary" id="kondisi_barang" name="kondisi_barang">
+                                    <select class="form-select" id="kondisi_barang" name="kondisi_barang" required>
                                         <option>Baru</option>
                                         <option>Bekas</option>
                                     </select>
@@ -305,14 +305,14 @@
                                 </div>
                                 <div class="form-group pt-3">
                                     <label for="exampleFormControlTextarea1">Deskripsi Barang</label>
-                                    <textarea class="form-control" id="deskripsi_barang" name="deskripsi_barang" placeholder="Ceritakan jenis, ukuran, dan catatan kondisi barang" rows="2"></textarea>
+                                    <textarea class="form-control" id="deskripsi_barang" name="deskripsi_barang" placeholder="Ceritakan jenis, ukuran, dan catatan kondisi barang" rows="3" required></textarea>
                                 </div>
 
                                 <br>
 
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" form="formInputDonation" class="btn button1">Kirim Donasi</button>
+                                    <button type="submit" form="formInputDonation" class="btn button1" id="submitDonationButton">Kirim Donasi</button>
                                 </div>
                             </form>
                         </div>
@@ -331,6 +331,8 @@
                 @if(Auth::user()->role_id==2)
                     $('#formInputDonation').on('submit', function (e) {
                         e.preventDefault();
+                        const submitButton = $('#submitDonationButton');
+                        submitButton.prop('disabled', true).text('Mengirim...');
 
                         $('#image1').prop('disabled', false);
                         $('#image2').prop('disabled', false);
@@ -371,6 +373,7 @@
                                 }
                             },
                             error: (data) => {
+                                submitButton.prop('disabled', false).text('Kirim Donasi');
                                 let message = 'Periksa kembali data donasi yang Anda isi.';
                                 if(data.responseJSON && data.responseJSON.message) {
                                     message = data.responseJSON.message;
@@ -383,6 +386,8 @@
                                     confirmButtonText: 'OK'
                                 });
                             }
+                        }).always(() => {
+                            submitButton.prop('disabled', false).text('Kirim Donasi');
                         });
                     })
                 @endif

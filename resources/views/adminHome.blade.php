@@ -15,7 +15,7 @@
         <div class="container">
             <div class="pd-dashboard-stat-grid mb-4">
                 @foreach($dashboardStats ?? [] as $stat)
-                    <article class="pd-dashboard-stat">
+                    <a class="pd-dashboard-stat" href="{{ $stat['url'] }}" aria-label="Buka {{ $stat['label'] }}">
                         <div class="pd-dashboard-stat__icon">
                             <i class="fa-solid {{ $stat['icon'] }}"></i>
                         </div>
@@ -24,7 +24,7 @@
                             <strong>{{ $stat['value'] }}</strong>
                             <p>{{ $stat['hint'] }}</p>
                         </div>
-                    </article>
+                    </a>
                 @endforeach
             </div>
 
@@ -38,7 +38,7 @@
                 @endforeach
             </div>
 
-            <div class="pd-panel">
+            <div class="pd-panel" id="approval-yayasan">
                 <div class="pd-panel-header">
                     <div>
                         <span class="pd-eyebrow">Menunggu Review</span>

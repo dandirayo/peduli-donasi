@@ -1586,6 +1586,8 @@ a {
 .foundation-carousel-img {
     display: block;
     height: 440px !important;
+    object-fit: cover;
+    width: 100%;
 }
 
 .tab-content {
@@ -1595,6 +1597,8 @@ a {
 .nav-tabs {
     border: 0;
     gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
 }
 
 .nav-tabs .nav-item {
@@ -1606,6 +1610,8 @@ a {
     border-radius: 8px !important;
     color: var(--pd-muted);
     font-weight: 700;
+    min-height: 42px;
+    white-space: nowrap;
 }
 
 .nav-tabs .nav-link.active {
@@ -1628,6 +1634,22 @@ a {
     position: sticky;
     right: auto;
     top: 96px;
+}
+
+.pd-notification-menu {
+    max-height: 400px;
+    min-width: 260px;
+    overflow-y: auto;
+}
+
+.dropdown-item {
+    cursor: pointer;
+}
+
+.btn:disabled,
+.button1:disabled {
+    cursor: not-allowed;
+    opacity: 0.72;
 }
 
 .donationMenu h4 {
@@ -2344,6 +2366,11 @@ h6,
     padding: 14px;
 }
 
+.foundation-media-card:hover {
+    border-color: rgba(22, 140, 91, 0.28);
+    box-shadow: 0 14px 36px rgba(15, 45, 43, 0.08);
+}
+
 .foundation-media-card img {
     aspect-ratio: 4 / 3;
     background: var(--pd-bg);
@@ -2764,10 +2791,21 @@ h6,
 
 .pd-dashboard-stat {
     align-items: center;
+    color: var(--pd-text);
     display: grid;
     gap: 14px;
     grid-template-columns: 48px minmax(0, 1fr);
     padding: 18px;
+    text-decoration: none;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.pd-dashboard-stat:hover,
+.pd-dashboard-stat:focus {
+    border-color: rgba(22, 140, 91, 0.28);
+    color: var(--pd-text);
+    outline: none;
+    transform: translateY(-2px);
 }
 
 .pd-dashboard-stat__icon {
@@ -2830,6 +2868,79 @@ h6,
 
 .pd-dashboard-action p {
     margin: 0;
+}
+
+.pd-donation-admin-card {
+    align-items: stretch;
+    border: 1px solid var(--pd-border);
+    border-radius: 8px;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 140px minmax(0, 1fr);
+    margin-bottom: 14px;
+    padding: 14px;
+}
+
+.pd-donation-admin-card > img {
+    aspect-ratio: 1 / 1;
+    background: var(--pd-bg);
+    border-radius: 8px;
+    object-fit: cover;
+    width: 100%;
+}
+
+.pd-donation-admin-card__body {
+    min-width: 0;
+}
+
+.pd-donation-admin-card__head {
+    align-items: flex-start;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.pd-donation-admin-card__head span,
+.pd-donation-admin-meta span {
+    color: var(--pd-muted);
+    display: block;
+    font-size: 13px;
+}
+
+.pd-donation-admin-card__head h3 {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 2px 0 0;
+}
+
+.pd-donation-admin-card__head > strong {
+    background: var(--pd-soft);
+    border-radius: 8px;
+    color: var(--pd-primary-dark);
+    display: inline-flex;
+    font-size: 13px;
+    padding: 8px 10px;
+    white-space: nowrap;
+}
+
+.pd-donation-admin-card p {
+    color: var(--pd-muted);
+    line-height: 1.6;
+    margin-bottom: 14px;
+}
+
+.pd-donation-admin-meta {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.pd-donation-admin-meta strong {
+    color: var(--pd-text);
+    display: block;
+    font-weight: 800;
+    overflow-wrap: anywhere;
 }
 
 .pd-account-grid {
@@ -3320,8 +3431,13 @@ h6,
     }
 
     .pd-forum-card,
+    .pd-donation-admin-card,
     .pd-comment-item {
         grid-template-columns: 1fr;
+    }
+
+    .pd-donation-admin-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .pd-approval-header,
@@ -3388,6 +3504,7 @@ h6,
     }
 
     .pd-panel-header,
+    .pd-donation-admin-meta,
     .pd-history-item {
         grid-template-columns: 1fr;
     }
@@ -3404,6 +3521,10 @@ h6,
 
     .pd-history-item img {
         width: 100%;
+    }
+
+    .pd-donation-admin-card > img {
+        max-height: 220px;
     }
 }
 

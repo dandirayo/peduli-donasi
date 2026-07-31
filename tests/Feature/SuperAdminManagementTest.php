@@ -81,7 +81,42 @@ class SuperAdminManagementTest extends TestCase
             ->assertSee('Yayasan Aktif')
             ->assertSee('Donasi Barang')
             ->assertSee('Pengaturan Website')
-            ->assertSee('Approval Yayasan');
+            ->assertSee('Approval Yayasan')
+            ->assertSee(route('adminHome') . '#approval-yayasan', false)
+            ->assertSee(route('adminYayasanAccounts'), false)
+            ->assertSee(route('adminDonationHome'), false)
+            ->assertSee(route('adminArticleHome'), false)
+            ->assertSee(route('adminFaqHome'), false)
+            ->assertSee(route('adminKategoriDonasiHome'), false);
+    }
+
+    public function test_super_admin_can_open_donation_management_page(): void
+    {
+        $admin = $this->makeUser(1);
+        $yayasanUser = $this->makeUser(3);
+        $donatur = $this->makeUser(2);
+        $yayasan = $this->makeYayasan($yayasanUser, 'Yayasan Tujuan Donasi');
+
+        Donation::create([
+            'yayasan_id' => $yayasan->id,
+            'user_id' => $donatur->id,
+            'nama_pengirim' => 'Dina Donatur',
+            'alamat_pengirim' => 'Jalan Donatur',
+            'no_tlp_pengirim' => '081222222222',
+            'tujuan_donasi' => 'Bantuan kelas belajar',
+            'kondisi_barang' => 'Layak pakai',
+            'jumlah_barang' => 5,
+            'deskripsi_barang' => 'Buku cerita dan alat tulis.',
+            'status' => 'Menunggu Pickup',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('adminDonationHome'))
+            ->assertOk()
+            ->assertSee('Riwayat Donasi Barang')
+            ->assertSee('Dina Donatur')
+            ->assertSee('Yayasan Tujuan Donasi')
+            ->assertSee('Menunggu Pickup');
     }
 
     public function test_super_admin_can_update_website_settings(): void

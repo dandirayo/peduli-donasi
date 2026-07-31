@@ -116,6 +116,8 @@ Route::middleware('role:admin')->prefix('admin')->group(function() {
         });
     });
 
+    Route::get('/donasi', [AdminController::class, 'adminDonationHome'])->name('adminDonationHome');
+
     Route::prefix('/faq')->group(function() {
         Route::get('/', [AdminController::class, 'adminFaqHome'])->name('adminFaqHome');
         Route::post('/new', [AdminController::class, 'storeFaq'])->name('adminStoreFaq');

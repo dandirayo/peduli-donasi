@@ -17,7 +17,7 @@
                 @forelse($articles as $article)
                     <div class="col-md-6 col-xl-4">
                         <article class="pd-card pd-article-card">
-                            <img src="{{ \Illuminate\Support\Facades\Storage::url($article->image ?: 'images/noimage.png') }}"
+                            <img src="{{ \App\Support\MediaUrl::storage($article->image) }}"
                                  onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"
                                  alt="{{ $article->title }}">
                             <div>

@@ -51,7 +51,7 @@
                                             @endphp
                                             <div class="pd-media-setting">
                                                 <div class="pd-upload-preview pd-upload-preview--wide">
-                                                    <img src="{{ \Illuminate\Support\Facades\Storage::url($previewPath) }}"
+                                                    <img src="{{ \App\Support\MediaUrl::storage($previewPath) }}"
                                                          onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"
                                                          alt="Preview {{ $setting->label }}">
                                                 </div>

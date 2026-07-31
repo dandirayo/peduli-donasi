@@ -7,7 +7,7 @@
         <div class="container">
             <div class="pd-foundation-profile-header">
                 <div class="pd-foundation-profile-main">
-                    <img src="{{ \Illuminate\Support\Facades\Storage::url($yayasan->logo ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $yayasan->name }}">
+                    <img src="{{ \App\Support\MediaUrl::storage($yayasan->logo) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $yayasan->name }}">
                     <div>
                         <span class="pd-eyebrow">Dashboard Yayasan</span>
                         <h1>{{ $yayasan->name }}</h1>
@@ -91,7 +91,7 @@
                     <div class="foundation-list">
                         @forelse($yayasan->programYayasan as $programYayasan)
                             <article class="foundation-media-card foundation-manage-card">
-                                <img src="{{ \Illuminate\Support\Facades\Storage::url($programYayasan->image ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $programYayasan->title }}">
+                                <img src="{{ \App\Support\MediaUrl::storage($programYayasan->image) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $programYayasan->title }}">
                                 <div>
                                     <span>Program Yayasan</span>
                                     <h3>{{ $programYayasan->title }}</h3>
@@ -121,7 +121,7 @@
                     <div class="foundation-list">
                         @forelse($yayasan->activityYayasan as $activityYayasan)
                             <article class="foundation-media-card foundation-manage-card">
-                                <img src="{{ \Illuminate\Support\Facades\Storage::url($activityYayasan->image ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $activityYayasan->title }}">
+                                <img src="{{ \App\Support\MediaUrl::storage($activityYayasan->image) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $activityYayasan->title }}">
                                 <div>
                                     <span>Aktivitas Yayasan</span>
                                     <h3>{{ $activityYayasan->title }}</h3>

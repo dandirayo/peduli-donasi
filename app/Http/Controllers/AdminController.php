@@ -42,36 +42,42 @@ class AdminController extends Controller
                     'value' => ApprovalYayasan::where('status', 'new')->count(),
                     'hint' => 'Menunggu review admin',
                     'icon' => 'fa-building-circle-check',
+                    'url' => route('adminHome') . '#approval-yayasan',
                 ],
                 [
                     'label' => 'Yayasan Aktif',
                     'value' => Yayasan::count(),
                     'hint' => 'Sudah dapat menerima donasi',
                     'icon' => 'fa-hand-holding-heart',
+                    'url' => route('adminYayasanAccounts'),
                 ],
                 [
                     'label' => 'Donasi Barang',
                     'value' => Donation::count(),
                     'hint' => 'Total transaksi donasi',
                     'icon' => 'fa-box-open',
+                    'url' => route('adminDonationHome'),
                 ],
                 [
                     'label' => 'Artikel',
                     'value' => Article::count(),
                     'hint' => 'Konten edukasi publik',
                     'icon' => 'fa-newspaper',
+                    'url' => route('adminArticleHome'),
                 ],
                 [
                     'label' => 'FAQ',
                     'value' => Faq::count(),
                     'hint' => 'Bantuan untuk pengguna',
                     'icon' => 'fa-circle-question',
+                    'url' => route('adminFaqHome'),
                 ],
                 [
                     'label' => 'Kategori',
                     'value' => KategoriDonasi::count(),
                     'hint' => 'Jenis barang donasi',
                     'icon' => 'fa-tags',
+                    'url' => route('adminKategoriDonasiHome'),
                 ],
             ],
             'quickActions' => [
@@ -118,6 +124,13 @@ class AdminController extends Controller
     {
         return view('adminFaqList', [
             'faqs' => Faq::latest()->get(),
+        ]);
+    }
+
+    public function adminDonationHome(Request $request)
+    {
+        return view('adminDonationList', [
+            'donations' => Donation::with(['yayasan', 'user'])->latest()->paginate(12),
         ]);
     }
 

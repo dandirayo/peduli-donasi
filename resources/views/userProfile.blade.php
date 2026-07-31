@@ -13,7 +13,7 @@
             <div class="row g-4">
                 <div class="col-lg-4">
                     <aside class="pd-profile-card">
-                        <img class="pd-profile-avatar" src="{{ $user->image ? \Illuminate\Support\Facades\Storage::url($user->image) : asset('/storage/images/noUserimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noUserimage.png') }}'" alt="{{ $user->name }}">
+                        <img class="pd-profile-avatar" src="{{ $user->image ? \App\Support\MediaUrl::storage($user->image, 'images/noUserimage.png') : asset('/storage/images/noUserimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noUserimage.png') }}'" alt="{{ $user->name }}">
                         <h2>{{ $user->name }}</h2>
                         <p>{{ $user->email }}</p>
                         <div class="pd-profile-meta">
@@ -44,7 +44,7 @@
 
                         @forelse($user->donation as $donation)
                             <article class="pd-history-item">
-                                <img src="{{ $donation->image1 ? \Illuminate\Support\Facades\Storage::url($donation->image1) : asset('/storage/images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $donation->deskripsi_barang }}">
+                                <img src="{{ $donation->image1 ? \App\Support\MediaUrl::storage($donation->image1) : asset('/storage/images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $donation->deskripsi_barang }}">
                                 <div>
                                     <h3>{{ optional($donation->yayasan)->name ?? 'Yayasan tidak tersedia' }}</h3>
                                     <span>{{ optional($donation->created_at)->format('d M Y') }}</span>
@@ -57,7 +57,7 @@
                                         \App\Utils\PeduliDonasiConstants::DONASI_STATUS_MENUNGGU_RESSI_LEGACY,
                                         \App\Utils\PeduliDonasiConstants::DONASI_STATUS_KURIR_PENDING,
                                     ], true))
-                                        <button id="button-donasi-history-{{ $donation->id }}" class="button-history-donasi btn button1" data-bs-toggle="modal" data-bs-target="#modal-input-resi">Masukkan Resi</button>
+                                        <button id="button-donasi-history-{{ $donation->id }}" class="button-history-donasi btn button1" data-bs-toggle="modal" data-bs-target="#modal-input-resi" data-donation-id="{{ $donation->id }}">Masukkan Resi</button>
                                     @else
                                         <span class="pd-status-badge">{{ $donation->status }}</span>
                                     @endif
@@ -91,17 +91,17 @@
 
                         <div class="form-group pt-3">
                             <label for="resi_kurir">Nomor Resi</label>
-                            <input type="text" class="form-control" id="resi_kurir" name="resi_kurir" placeholder="Masukkan nomor resi">
+                            <input type="text" class="form-control" id="resi_kurir" name="resi_kurir" placeholder="Masukkan nomor resi" required>
                         </div>
 
                         <div class="form-group pt-3">
                             <label for="nama_kurir">Nama Kurir</label>
-                            <input type="text" class="form-control" id="nama_kurir" name="nama_kurir" placeholder="Masukkan nama kurir">
+                            <input type="text" class="form-control" id="nama_kurir" name="nama_kurir" placeholder="Masukkan nama kurir" required>
                         </div>
 
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                            <button type="submit" form="formInputSubmitResi" class="btn button1">Simpan Resi</button>
+                            <button type="submit" form="formInputSubmitResi" class="btn button1" id="submitResiButton">Simpan Resi</button>
                         </div>
                     </form>
                 </div>
@@ -126,7 +126,7 @@
                                 <div class="imageContainer">
                                     <div class="addImage centerItem">
                                         <div class="overlay">
-                                            <img src="{{ $user->image ? \Illuminate\Support\Facades\Storage::url($user->image) : asset('/storage/images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="newImage w-100 h-100" style="object-fit: cover">
+                                            <img src="{{ $user->image ? \App\Support\MediaUrl::storage($user->image) : asset('/storage/images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="newImage w-100 h-100" style="object-fit: cover">
                                         </div>
                                         <div class="imageHover centerItem parent5">
                                             <button type="button" class="btn btn-primary editImage">
@@ -140,7 +140,7 @@
 
                                         <div style="font-size: 13px; color: gray">Foto Profil</div>
                                     </div>
-                                    <input class="form-control d-none inputImage" onchange="changeImage(this)" id="image" name="image" type="file">
+                                    <input class="form-control d-none inputImage" onchange="changeImage(this)" id="image" name="image" type="file" accept="image/*">
                                 </div>
                             </div>
                         </div>
@@ -159,7 +159,7 @@
 
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                            <button type="submit" form="formInputEditProfile" class="btn button1">Simpan Profil</button>
+                            <button type="submit" form="formInputEditProfile" class="btn button1" id="submitProfileButton">Simpan Profil</button>
                         </div>
                     </form>
                 </div>
@@ -176,9 +176,7 @@
 
             $('.button-history-donasi').each(function(i, obj) {
                 obj.addEventListener('click', () => {
-                    var str = $(this).attr('id');
-                    var arrStr = str.split('-');
-                    donationId = arrStr[3];
+                    donationId = $(this).data('donation-id');
                     var stringAlamatId = '#donation-history-alamat-' + donationId;
                     $('#modal-input-resi-text-alamat-yayasan')[0].innerText = $(stringAlamatId)[0].innerText;
                 })
@@ -186,6 +184,8 @@
 
             $('#formInputSubmitResi').on('submit', function(e) {
                 e.preventDefault();
+                const submitButton = $('#submitResiButton');
+                submitButton.prop('disabled', true).text('Menyimpan...');
 
                 var formData = new FormData(this);
                 formData.append('donation_id', donationId);
@@ -226,11 +226,15 @@
                             confirmButtonText: 'OK'
                         });
                     }
+                }).always(() => {
+                    submitButton.prop('disabled', false).text('Simpan Resi');
                 });
             });
 
             $('#formInputEditProfile').on('submit', function (e) {
                 e.preventDefault();
+                const submitButton = $('#submitProfileButton');
+                submitButton.prop('disabled', true).text('Menyimpan...');
 
                 $('#image').prop('disabled', false);
 
@@ -273,6 +277,8 @@
                             confirmButtonText: 'OK'
                         });
                     }
+                }).always(() => {
+                    submitButton.prop('disabled', false).text('Simpan Profil');
                 });
             });
         });

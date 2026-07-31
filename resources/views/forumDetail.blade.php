@@ -30,7 +30,7 @@
 
                     @foreach($discussion->discussionDetail as $discussionDetail)
                         <div class="pd-comment-item">
-                            <img src="{{ $discussionDetail->user->image ? \Illuminate\Support\Facades\Storage::url($discussionDetail->user->image) : asset('/storage/images/noUserimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noUserimage.png') }}'" alt="{{ $discussionDetail->user->name }}">
+                            <img src="{{ $discussionDetail->user->image ? \App\Support\MediaUrl::storage($discussionDetail->user->image, 'images/noUserimage.png') : asset('/storage/images/noUserimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noUserimage.png') }}'" alt="{{ $discussionDetail->user->name }}">
                             <div>
                                 <div class="pd-comment-head">
                                     <strong>{{ $discussionDetail->user->name }}</strong>

@@ -12,7 +12,7 @@
                         <h1>{{ $approvalYayasan->name }}</h1>
                         <p>{{ $approvalYayasan->city }} · {{ $approvalYayasan->contact }}</p>
                     </div>
-                    <img src="{{ \Illuminate\Support\Facades\Storage::url($approvalYayasan->logo ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $approvalYayasan->name }}">
+                    <img src="{{ \App\Support\MediaUrl::storage($approvalYayasan->logo) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $approvalYayasan->name }}">
                 </div>
 
                 <form id="formInputApprove" class="pd-approval-grid">
@@ -69,7 +69,7 @@
                     </div>
                     <div class="pd-info-box pd-info-box-wide">
                         <span>Dokumen Yayasan</span>
-                        <a download href="{{ \Illuminate\Support\Facades\Storage::url($approvalYayasan->yayasan_documents) }}" class="btn pd-btn-secondary mt-2">
+                        <a download href="{{ \App\Support\MediaUrl::storage($approvalYayasan->yayasan_documents, 'documents/no-document.pdf') }}" class="btn pd-btn-secondary mt-2">
                             <i class="fa-solid fa-download me-2"></i>Unduh Dokumen
                         </a>
                     </div>

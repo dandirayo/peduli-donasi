@@ -38,7 +38,7 @@
                 @forelse($yayasanList as $yayasan)
                     <article class="pd-panel pd-account-card">
                         <div class="pd-account-card__head">
-                            <img src="{{ \Illuminate\Support\Facades\Storage::url($yayasan->logo ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $yayasan->name }}">
+                            <img src="{{ \App\Support\MediaUrl::storage($yayasan->logo) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $yayasan->name }}">
                             <div>
                                 <span class="pd-eyebrow">{{ $yayasan->city }}</span>
                                 <h2>{{ $yayasan->name }}</h2>

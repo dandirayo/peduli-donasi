@@ -4,7 +4,7 @@
     $settings = $siteSettings ?? \App\Models\SiteSetting::defaultValues();
     $siteName = $settings['site_name'] ?? 'Peduli Donasi';
     $heroImagePath = $settings['hero_image'] ?? 'DonationWallpaper.jpg';
-    $heroImageUrl = \Illuminate\Support\Facades\Storage::url($heroImagePath);
+    $heroImageUrl = \App\Support\MediaUrl::storage($heroImagePath, 'DonationWallpaper.jpg');
 @endphp
 
 @section('title', $siteName . ' - Donasi Barang untuk Dampak Nyata')
@@ -102,7 +102,7 @@
                 @forelse($yayasan as $y)
                     <div class="col-md-6 col-xl-4">
                         <article class="pd-card pd-foundation-card">
-                            <img src="{{ \Illuminate\Support\Facades\Storage::url($y->logo ?: 'images/noimage.png') }}"
+                            <img src="{{ \App\Support\MediaUrl::storage($y->logo) }}"
                                  onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"
                                  alt="Logo {{ $y->name }}">
                             <div class="pd-foundation-card__body">
@@ -174,7 +174,7 @@
                 @forelse($articles as $article)
                     <div class="col-md-6 col-xl-4">
                         <article class="pd-card pd-article-card">
-                            <img src="{{ \Illuminate\Support\Facades\Storage::url($article->image ?: 'images/noimage.png') }}"
+                            <img src="{{ \App\Support\MediaUrl::storage($article->image) }}"
                                  onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'"
                                  alt="{{ $article->title }}">
                             <div>

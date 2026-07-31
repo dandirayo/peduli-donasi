@@ -56,6 +56,13 @@ class InternalPageRenderTest extends TestCase
             ->assertSee('Yayasan Terverifikasi')
             ->assertSee('Program Bantuan Pendidikan')
             ->assertSee('Tujuan Donasi');
+
+        $donatur = $this->makeUser(2);
+        $this->actingAs($donatur)
+            ->get(route('yayasanDetail', ['id' => $yayasan->id]))
+            ->assertOk()
+            ->assertSee('data-bs-target="#exampleModalCenter"', false)
+            ->assertSee('id="submitDonationButton"', false);
     }
 
     public function test_admin_pages_render(): void
@@ -81,7 +88,8 @@ class InternalPageRenderTest extends TestCase
         $this->actingAs($admin)
             ->get(route('adminHome'))
             ->assertOk()
-            ->assertSee('Approval Yayasan');
+            ->assertSee('Approval Yayasan')
+            ->assertSee(route('adminDonationHome'), false);
 
         $this->actingAs($admin)
             ->get(route('adminArticleHome'))

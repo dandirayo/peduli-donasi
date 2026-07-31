@@ -66,7 +66,7 @@
     <nav class="navbar navbar-expand-md navbar-light sticky-top site-navbar">
         <div class="container">
             <a class="navbar-brand" href="{{ url('/') }}">
-                <img id="logoNav" class="d-block" src="{{ \Illuminate\Support\Facades\Storage::url($logoPath) }}" onerror="this.onerror=null; this.src='{{ asset('storage/LogoGreen.png') }}'" alt="{{ $siteName }}" style="height: 50px">
+                <img id="logoNav" class="d-block" src="{{ \App\Support\MediaUrl::storage($logoPath, 'LogoGreen.png') }}" onerror="this.onerror=null; this.src='{{ asset('storage/LogoGreen.png') }}'" alt="{{ $siteName }}" style="height: 50px">
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Buka navigasi">
                 <span class="navbar-toggler-icon"></span>
@@ -84,6 +84,9 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('adminArticleHome') }}">Artikel</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('adminDonationHome') }}">Donasi</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('adminFaqHome') }}">FAQ</a>
@@ -171,11 +174,11 @@
                         @endif
                     @else
                         <li class="nav-item dropdown">
-                            <a id="navbarDropdown" class="nav-link" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
+                            <a id="userMenuDropdown" class="nav-link" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
                                 {{ $currentUser->name }}
                             </a>
 
-                            <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                            <div class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenuDropdown">
                                 @if((int) $currentUser->role_id === 2)
                                     <a class="dropdown-item" href="{{ route('profileDonatur')  }}">
                                         Profil Donatur
@@ -192,9 +195,9 @@
                                     @endif
                                 @endif
                                 @auth()
-                                    <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#editPasswordModal">
+                                    <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#editPasswordModal">
                                         Ubah Kata Sandi
-                                    </a>
+                                    </button>
                                 @endauth
                                 <a class="dropdown-item" href="{{ route('logout') }}"
                                    onclick="event.preventDefault();
@@ -208,11 +211,11 @@
                             </div>
                         </li>
                         <li class="nav-item dropdown">
-                            <a id="navbarDropdown" class="nav-link" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>
+                            <a id="notificationDropdown" class="nav-link" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Buka notifikasi" v-pre>
                                 <i class="fa-solid fa-bell"></i>
                             </a>
 
-                            <div class="dropdown-menu dropdown-menu-end" style="width: max-content; max-height: 400px; min-height: max-content; overflow-y: auto" aria-labelledby="navbarDropdown">
+                            <div class="dropdown-menu dropdown-menu-end pd-notification-menu" aria-labelledby="notificationDropdown">
                                 <div class="p-3">
                                     <div class="text-muted">Belum ada notifikasi.</div>
                                 </div>

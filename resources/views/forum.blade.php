@@ -33,7 +33,7 @@
                 @forelse($discussions as $discussion)
                     <a href="{{ route('forumDetail') }}?id={{ $discussion->id }}" class="pd-forum-card">
                         <div class="pd-forum-avatar">
-                            <img src="{{ $discussion->user->image ? \Illuminate\Support\Facades\Storage::url($discussion->user->image) : asset('/storage/images/noUserimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noUserimage.png') }}'" alt="{{ $discussion->user->name }}">
+                            <img src="{{ $discussion->user->image ? \App\Support\MediaUrl::storage($discussion->user->image, 'images/noUserimage.png') : asset('/storage/images/noUserimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noUserimage.png') }}'" alt="{{ $discussion->user->name }}">
                         </div>
                         <div>
                             <div class="pd-forum-badge-row">
@@ -73,11 +73,11 @@
 
                         <div class="form-group">
                             <label for="title">Judul Diskusi</label>
-                            <input class="form-control" id="title" name="title" placeholder="Masukkan judul diskusi">
+                            <input class="form-control" id="title" name="title" placeholder="Masukkan judul diskusi" required>
                         </div>
                         <div class="form-group pt-3">
                             <label for="theme">Tema Forum</label>
-                            <select class="form-select" id="theme" name="theme">
+                            <select class="form-select" id="theme" name="theme" required>
                                 @foreach($themeOptions as $themeKey => $theme)
                                     <option value="{{ $themeKey }}">{{ $theme['label'] }}</option>
                                 @endforeach
@@ -85,12 +85,12 @@
                         </div>
                         <div class="form-group pt-3">
                             <label for="discussion_text">Isi Diskusi</label>
-                            <textarea class="form-control" id="discussion_text" name="discussion_text" placeholder="Tulis isi diskusi" rows="3"></textarea>
+                            <textarea class="form-control" id="discussion_text" name="discussion_text" placeholder="Tulis isi diskusi" rows="3" required></textarea>
                         </div>
 
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                            <button type="submit" form="formInputDiscussion" class="btn button1">Kirim Diskusi</button>
+                            <button type="submit" form="formInputDiscussion" class="btn button1" id="submitDiscussionButton">Kirim Diskusi</button>
                         </div>
                     </form>
                 </div>
@@ -105,6 +105,8 @@
             @auth()
                 $('#formInputDiscussion').on('submit', function(e) {
                     e.preventDefault();
+                    const submitButton = $('#submitDiscussionButton');
+                    submitButton.prop('disabled', true).text('Mengirim...');
 
                     var formData = new FormData(this);
 
@@ -145,6 +147,8 @@
                                 confirmButtonText: 'OK'
                             });
                         }
+                    }).always(() => {
+                        submitButton.prop('disabled', false).text('Kirim Diskusi');
                     });
                 });
             @endauth

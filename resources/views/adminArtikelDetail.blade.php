@@ -45,7 +45,7 @@
                         <div class="col-lg-4">
                             <label class="form-label fw-semibold" for="image">Gambar Artikel</label>
                             <div class="pd-upload-preview">
-                                <img id="article-image-preview" src="{{ \Illuminate\Support\Facades\Storage::url($article->image ?: 'images/noimage.png') }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $article->title }}">
+                                <img id="article-image-preview" src="{{ \App\Support\MediaUrl::storage($article->image) }}" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" alt="{{ $article->title }}">
                             </div>
                             <input class="form-control @error('image') is-invalid @enderror" name="image" id="image" type="file" accept="image/png,image/jpeg,image/webp">
                             <small class="text-muted">Kosongkan jika gambar tidak ingin diubah.</small>
