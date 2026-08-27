@@ -205,20 +205,45 @@
                                     Keluar
                                 </a>
 
+
                                 <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                                     @csrf
                                 </form>
                             </div>
                         </li>
                         <li class="nav-item dropdown">
-                            <a id="notificationDropdown" class="nav-link" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Buka notifikasi" v-pre>
+                            <a id="notificationDropdown" class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Buka notifikasi" v-pre>
                                 <i class="fa-solid fa-bell"></i>
+                                @if(isset($userNotifications) && $userNotifications->count())
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem; padding: 0.25em 0.45em;">
+                                        {{ $userNotifications->count() }}
+                                    </span>
+                                @endif
                             </a>
 
-                            <div class="dropdown-menu dropdown-menu-end pd-notification-menu" aria-labelledby="notificationDropdown">
-                                <div class="p-3">
-                                    <div class="text-muted">Belum ada notifikasi.</div>
+                            <div class="dropdown-menu dropdown-menu-end pd-notification-menu shadow" aria-labelledby="notificationDropdown" style="width: 320px; max-height: 400px; overflow-y: auto;">
+                                <div class="p-2 border-bottom d-flex justify-content-between align-items-center">
+                                    <strong class="small text-uppercase">Notifikasi</strong>
+                                    @if(isset($userNotifications) && $userNotifications->count())
+                                        <span class="badge bg-primary rounded-pill">{{ $userNotifications->count() }}</span>
+                                    @endif
                                 </div>
+                                @if(isset($userNotifications) && $userNotifications->count())
+                                    @foreach($userNotifications as $notif)
+                                        <div class="p-3 border-bottom text-wrap">
+                                            <div class="fw-bold small text-dark mb-1">{{ $notif->title }}</div>
+                                            <div class="text-muted small mb-1">{{ $notif->detail }}</div>
+                                            <div class="text-muted" style="font-size: 0.72rem;">
+                                                <i class="fa-regular fa-clock me-1"></i>{{ $notif->created_at ? $notif->created_at->diffForHumans() : 'Baru saja' }}
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                @else
+                                    <div class="p-3 text-center text-muted small">
+                                        <i class="fa-regular fa-bell-slash d-block mb-2 text-secondary" style="font-size: 24px;"></i>
+                                        Belum ada notifikasi.
+                                    </div>
+                                @endif
                             </div>
                         </li>
                     @endguest
@@ -226,7 +251,6 @@
             </div>
         </div>
     </nav>
-
     <main>
         @yield('content')
     </main>

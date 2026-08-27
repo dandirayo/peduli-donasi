@@ -46,6 +46,7 @@ Route::middleware('role:notAdmin')->group(function () {
         Route::middleware(['auth', 'role:yayasan'])->prefix('/profile')->group(function() {
             Route::get('/', [YayasanController::class, 'showProfileYayasan'])->name('profileYayasan');
             Route::get('/donatur', [YayasanController::class, 'indexDonatur'])->name('indexDonatur');
+            Route::post('/donatur/confirm', [YayasanController::class, 'confirmDonationReceived'])->name('confirmDonationReceived');
             Route::prefix('/edit')->group(function() {
                 Route::post('/info', [YayasanController::class, 'updateProfileYayasan'])->name('updateProfileYayasan');
                 Route::post('/about', [YayasanController::class, 'updateProfileYayasanAbout'])->name('updateProfileYayasanAbout');
@@ -100,6 +101,7 @@ Route::middleware('role:admin')->prefix('admin')->group(function() {
     Route::prefix('/yayasan')->group(function() {
         Route::get('/', [ApprovalController::class, 'showYayasan'])->name('adminViewYayasan');
         Route::post('/approve', [ApprovalController::class, 'approveYayasan'])->name('approveYayasan');
+        Route::post('/disapprove', [ApprovalController::class, 'disapproveYayasan'])->name('disapproveYayasan');
         Route::get('/akun', [AdminController::class, 'adminYayasanAccounts'])->name('adminYayasanAccounts');
         Route::post('/akun/sync', [AdminController::class, 'syncYayasanAccounts'])->name('syncYayasanAccounts');
         Route::post('/akun/update', [AdminController::class, 'updateYayasanAccount'])->name('updateYayasanAccount');

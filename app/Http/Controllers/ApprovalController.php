@@ -38,10 +38,14 @@ class ApprovalController extends Controller
         if($yayasan) return redirect()->route('profileYayasan');
 
         $pendingApprovalYayasan = ApprovalYayasan::where('user_id', $user->id)
-            ->where('status', '!=', 'disapproved')->first();
+            ->where('status', 'new')->first();
+
+        $disapprovedApproval = ApprovalYayasan::where('user_id', $user->id)
+            ->where('status', 'disapproved')->latest()->first();
 
         return view('daftarYayasan', [
-            'pendingApprovalYayasan' => $pendingApprovalYayasan
+            'pendingApprovalYayasan' => $pendingApprovalYayasan,
+            'disapprovedApproval' => $disapprovedApproval,
         ]);
     }
 
@@ -167,6 +171,45 @@ class ApprovalController extends Controller
                 ]);
 
                 $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_GAGAL_INSERT;
+            }
+        }
+
+        return [
+            'success' => $retSuccess,
+            'message' => $retMessage
+        ];
+    }
+
+    public function disapproveYayasan(Request $request)
+    {
+        $retSuccess = false;
+        $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_TOLAK_GAGAL;
+
+        $approvalYayasan = ApprovalYayasan::find($request->id);
+        if($approvalYayasan === null) {
+            $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_TIDAK_DITEMUKAN;
+        } else if($approvalYayasan->status !== 'new') {
+            $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_GAGAL_NOT_NEW;
+        } else {
+            try {
+                $comment = $request->input('comment') ?: 'Dokumen atau data yayasan belum memenuhi persyaratan.';
+                $approvalYayasan->status = 'disapproved';
+                $approvalYayasan->comment = $comment;
+                $approvalYayasan->save();
+
+                Notification::create([
+                    'user_id' => $approvalYayasan->user_id,
+                    'title' => 'Pengajuan Yayasan Ditolak',
+                    'detail' => 'Pengajuan pendaftaran yayasan ' . $approvalYayasan->name . ' ditolak. Alasan: ' . $comment,
+                ]);
+
+                $retSuccess = true;
+                $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_TOLAK_BERHASIL;
+            } catch (\Exception $e) {
+                Log::error('Gagal menolak yayasan.', [
+                    'approval_yayasan_id' => $request->id,
+                    'message' => $e->getMessage(),
+                ]);
             }
         }
 

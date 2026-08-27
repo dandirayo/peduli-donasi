@@ -17,6 +17,21 @@
 
     <section class="pd-section">
         <div class="container">
+            @if(isset($kategoriList) && $kategoriList->count())
+                <div class="pd-forum-filter mb-4">
+                    <a href="{{ route('yayasanList', array_filter(['search' => $search ?? null])) }}"
+                       class="pd-forum-filter__item {{ empty($selectedCategory) ? 'active' : '' }}">
+                        Semua Kategori
+                    </a>
+                    @foreach($kategoriList as $kat)
+                        <a href="{{ route('yayasanList', array_filter(['category' => $kat->name, 'search' => $search ?? null])) }}"
+                           class="pd-forum-filter__item {{ $selectedCategory === $kat->name ? 'active' : '' }}">
+                            <i class="fa-solid {{ $kat->css_class_name_icon }}"></i>{{ $kat->name }}
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+
             <div class="row g-4">
                 @forelse($yayasan as $y)
                     <div class="col-md-6 col-xl-4">

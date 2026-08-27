@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Notification;
 use App\Models\SiteSetting;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 
@@ -30,6 +32,16 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('*', function ($view) {
             $view->with('siteSettings', SiteSetting::values());
+
+            if (Auth::check()) {
+                $userNotifications = Notification::where('user_id', Auth::id())
+                    ->latest()
+                    ->take(10)
+                    ->get();
+                $view->with('userNotifications', $userNotifications);
+            } else {
+                $view->with('userNotifications', collect());
+            }
         });
     }
 }

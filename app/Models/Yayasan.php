@@ -31,14 +31,15 @@ class Yayasan extends Model
             return $query->where('name', 'like', '%' . $search . '%');
         });
 
-//        $query->when($filters['category'] ?? false, function ($query, $category) {
-//            $categoryArr = explode('#', $category);
-//            return $query->whereHas('company', function($query) use ($categoryArr) {
-//                $query->whereHas('category', function ($query) use ($categoryArr) {
-//                    $query->whereIn('name', $categoryArr);
-//                });
-//            });
-//        });
+        $query->when($filters['category'] ?? false, function ($query, $category) {
+            return $query->whereHas('kategoriDonasiYayasan.kategoriDonasi', function ($q) use ($category) {
+                if (is_numeric($category)) {
+                    $q->where('kategori_donasi.id', $category);
+                } else {
+                    $q->where('kategori_donasi.name', $category);
+                }
+            });
+        });
     }
 
     public function activityYayasan()

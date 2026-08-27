@@ -1,6 +1,6 @@
 $(document).ready(function (){
 
-    $('#searchBusinessText').on( "keypress", function(event) {
+    $('#searchText, #searchBusinessText').on("keypress", function(event) {
         if (event.which == 13 && !event.shiftKey) {
             event.preventDefault();
             searchBusiness();
@@ -14,13 +14,10 @@ $(document).ready(function (){
 });
 
 function appendSearchText(){
-    let url = window.location.href;
     const urlParams = new URLSearchParams(window.location.search);
-    let search = '';
-    if(urlParams.has('search'))
-    {
-        search = getUrlParameter('search');
-        $("#searchBusinessText").val(search);
+    if(urlParams.has('search')) {
+        let search = urlParams.get('search');
+        $("#searchText, #searchBusinessText").val(search);
     }
 }
 
@@ -41,13 +38,18 @@ function getUrlParameter(sParam) {
 };
 
 function searchBusiness(){
-    let searchText = $('#searchBusinessText').val();
-    let url = window.location.origin + "/yayasan";
-    let modified = '?search=' + searchText;
+    let searchVal = $('#searchText').val() || $('#searchBusinessText').val() || '';
+    searchVal = searchVal.trim();
+    let url = new URL(window.location.origin + "/yayasan");
+    const currentParams = new URLSearchParams(window.location.search);
 
-    if(searchText==""){
-        window.location = url;
+    if (searchVal) {
+        url.searchParams.set('search', searchVal);
     }
-    else window.location = url + modified;
 
+    if (currentParams.has('category')) {
+        url.searchParams.set('category', currentParams.get('category'));
+    }
+
+    window.location.href = url.toString();
 }

@@ -15,6 +15,8 @@ use App\Http\Requests\UpdateYayasanInfoRequest;
 use App\Http\Requests\UpdateYayasanProgramRequest;
 use App\Models\ActivityYayasan;
 use App\Models\Donation;
+use App\Models\KategoriDonasi;
+use App\Models\Notification;
 use App\Models\ProgramYayasan;
 use App\Models\Yayasan;
 use App\Services\KurirSimulatorService;
@@ -41,10 +43,13 @@ class YayasanController extends Controller
                     ->orderBy('kategori_donasi_id', 'ASC');
             },
             'kategoriDonasiYayasan.kategoriDonasi'
-        ])->filter($request->only(['search']));
+        ])->filter($request->only(['search', 'category']));
 
         return view('yayasanList', [
-            'yayasan' => $yayasan->paginate(6)->withQueryString()
+            'yayasan' => $yayasan->paginate(6)->withQueryString(),
+            'kategoriList' => KategoriDonasi::orderBy('name')->get(),
+            'selectedCategory' => $request->get('category'),
+            'search' => $request->get('search'),
         ]);
     }
 
@@ -542,7 +547,7 @@ class YayasanController extends Controller
 
     public function indexDonatur(Request $request)
     {
-        if($request->ajax()) {
+        if($request->ajax() || $request->wantsJson()) {
             $yayasan = Yayasan::where('user_id', $request->user()->id)->first();
 
             if($yayasan === null) {
@@ -557,7 +562,7 @@ class YayasanController extends Controller
                 ], 403);
             }
 
-            $donationList = Donation::with(['user'])->where('yayasan_id', $yayasan->id)->get();
+            $donationList = Donation::with(['user'])->where('yayasan_id', $yayasan->id)->latest()->get();
             $data = [];
             foreach($donationList as $donation) {
                 $this->kurirSimulatorService->syncDonationStatus($donation);
@@ -565,13 +570,20 @@ class YayasanController extends Controller
                 array_push($data, array(
                     'id' => $donation->id,
                     'gambar' => $donation->image1,
+                    'image1' => $donation->image1,
+                    'image2' => $donation->image2,
+                    'image3' => $donation->image3,
                     'deskripsi_barang' => $donation->deskripsi_barang,
                     'kondisi' => $donation->kondisi_barang,
                     'jumlah' => $donation->jumlah_barang,
                     'nama_pengirim' => $donation->nama_pengirim,
+                    'alamat_pengirim' => $donation->alamat_pengirim,
+                    'no_tlp_pengirim' => $donation->no_tlp_pengirim,
+                    'tujuan_donasi' => $donation->tujuan_donasi,
                     'kurir' => $donation->nama_kurir,
                     'resi' => $donation->resi_kurir,
                     'status' => $donation->status,
+                    'created_at' => optional($donation->created_at)->format('d M Y H:i'),
                 ));
             }
 
@@ -581,6 +593,39 @@ class YayasanController extends Controller
         }
 
         return abort(404);
+    }
+
+    public function confirmDonationReceived(Request $request)
+    {
+        $yayasan = Yayasan::where('user_id', $request->user()->id)->first();
+        if ($yayasan === null) {
+            return response()->json([
+                'success' => false,
+                'message' => PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN,
+            ], 404);
+        }
+
+        $donation = Donation::where('yayasan_id', $yayasan->id)->find($request->input('donation_id'));
+        if ($donation === null) {
+            return response()->json([
+                'success' => false,
+                'message' => PeduliDonasiConstants::DONASI_TIDAK_DITEMUKAN,
+            ], 404);
+        }
+
+        $donation->status = PeduliDonasiConstants::DONASI_STATUS_SELESAI;
+        $donation->save();
+
+        Notification::create([
+            'user_id' => $donation->user_id,
+            'title' => 'Donasi Barang Telah Diterima',
+            'detail' => 'Donasi barang Anda untuk ' . $yayasan->name . ' telah dikonfirmasi dan diterima dengan baik. Terima kasih atas kepedulian Anda!',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Donasi berhasil dikonfirmasi selesai.',
+        ]);
     }
 
     private function getOwnedYayasan(Request $request, $yayasanId)

@@ -7,17 +7,48 @@
                 <div class="">
                     <div class="boxShadow p-5 "  style="width: 60vw; max-height: max-content; ">
                         @if($pendingApprovalYayasan !== null)
-                            <div class="" style="flex-direction: column">
-                                <div class=" displayText1 w-100" style="font-size: 30px">
-                                    Anda Telah Mengajukan Yayasan
+                            <div class="p-3 text-center">
+                                <div class="mb-3">
+                                    <i class="fa-solid fa-clock-rotate-left text-warning" style="font-size: 48px;"></i>
                                 </div>
+                                <h2 class="mb-2">Pengajuan Yayasan Sedang Ditinjau</h2>
+                                <p class="text-muted mb-4">Pengajuan pendaftaran yayasan <strong>{{ $pendingApprovalYayasan->name }}</strong> berhasil dikirim dan sedang dalam proses verifikasi oleh Super Admin.</p>
+
+                                <div class="bg-light p-3 rounded mb-4 text-start" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                                    <div>
+                                        <span class="text-muted small d-block">Nama Yayasan</span>
+                                        <strong>{{ $pendingApprovalYayasan->name }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="text-muted small d-block">Kota</span>
+                                        <strong>{{ $pendingApprovalYayasan->city }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="text-muted small d-block">Kontak</span>
+                                        <strong>{{ $pendingApprovalYayasan->contact }}</strong>
+                                    </div>
+                                    <div>
+                                        <span class="text-muted small d-block">Tanggal Pengajuan</span>
+                                        <strong>{{ optional($pendingApprovalYayasan->created_at)->format('d M Y H:i') }}</strong>
+                                    </div>
+                                </div>
+
+                                <a href="{{ route('welcome') }}" class="btn button1">Kembali ke Beranda</a>
                             </div>
                         @else
+                            @if(isset($disapprovedApproval) && $disapprovedApproval !== null)
+                                <div class="alert alert-danger mb-4">
+                                    <h5 class="alert-heading"><i class="fa-solid fa-triangle-exclamation me-2"></i>Pengajuan Sebelumnya Ditolak</h5>
+                                    <p class="mb-1">Pengajuan pendaftaran yayasan <strong>{{ $disapprovedApproval->name }}</strong> belum dapat disetujui.</p>
+                                    <p class="mb-0"><strong>Catatan / Alasan Admin:</strong> {{ $disapprovedApproval->comment ?? 'Dokumen tidak memenuhi persyaratan.' }}</p>
+                                    <hr>
+                                    <small class="mb-0">Silakan perbaiki data dan unggah kembali dokumen legalitas yang valid pada formulir di bawah ini.</small>
+                                </div>
+                            @endif
                             <div class="" style="flex-direction: column">
                                 <div class=" displayText1 w-100" style="font-size: 30px">
                                     Daftar Yayasan
                                 </div>
-                                {{--                            <form class="text-start" method="post" id="formInputDaftarYayasan" enctype="multipart/form-data">--}}
                                 <form id="formInputDaftarYayasan" class="text-start" method="POST" action="{{ route('storeDaftarYayasan') }}" enctype="multipart/form-data">
                                     @csrf
 

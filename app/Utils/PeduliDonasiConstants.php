@@ -79,9 +79,10 @@ class PeduliDonasiConstants
     public const YAYASAN_DAFTAR_GAGAL_EXIST_APPROVAL = 'Gagal mendaftarkan yayasan, kamu sudah memiliki request yayasan yang terdaftar!';
     public const YAYASAN_DAFTAR_GAGAL_INSERT = 'Gagal mendaftarkan yayasan, terjadi kesalahan saat menginsert data!';
 
-
     public const APPROVAL_YAYASAN_BERHASIL = 'Berhasil menyetujui yayasan!';
     public const APPROVAL_YAYASAN_GAGAL = 'Gagal menyetujui yayasan!';
     public const APPROVAL_YAYASAN_GAGAL_INSERT = 'Gagal menyetujui yayasan!, terjadi kesalahan saat menginsert data!';
     public const APPROVAL_YAYASAN_GAGAL_NOT_NEW = 'Gagal menyetujui yayasan!, approval tidak berstatus new';
+    public const APPROVAL_YAYASAN_TOLAK_BERHASIL = 'Berhasil menolak pengajuan yayasan.';
+    public const APPROVAL_YAYASAN_TOLAK_GAGAL = 'Gagal menolak pengajuan yayasan.';
 }

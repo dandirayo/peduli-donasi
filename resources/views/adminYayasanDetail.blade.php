@@ -76,6 +76,7 @@
 
                     <div class="pd-approval-actions">
                         <a href="{{ route('adminHome') }}" class="btn btn-secondary">Kembali</a>
+                        <button type="button" id="btnDisapproveYayasan" class="btn btn-danger">Tolak Yayasan</button>
                         <button type="submit" form="formInputApprove" class="btn button1">Setujui Yayasan</button>
                     </div>
                 </form>
@@ -95,9 +96,11 @@
 
                 Swal.fire({
                     title: 'Setujui yayasan ini?',
+                    text: 'Data yayasan akan diaktifkan dan dapat menerima donasi.',
+                    icon: 'question',
                     showDenyButton: false,
                     showCancelButton: true,
-                    confirmButtonText: 'Ya',
+                    confirmButtonText: 'Ya, Setujui',
                     cancelButtonText: 'Batal',
                 }).then((result) => {
                     if (result.isConfirmed) {
@@ -110,7 +113,7 @@
                             processData: false,
                             success: (data) => {
                                 let swalTitle = 'Gagal Menyetujui Registrasi Yayasan';
-                                let swalIcon = 'error'
+                                let swalIcon = 'error';
                                 if(data.success) {
                                     swalTitle = 'Berhasil Menyetujui Registrasi Yayasan';
                                     swalIcon = 'success';
@@ -123,7 +126,7 @@
                                     confirmButtonText: 'OK'
                                 }).then((result) => {
                                     if(result.isConfirmed) {
-                                        if(data.success) window.location.replace('{{ route('adminHome') }}')
+                                        if(data.success) window.location.replace('{{ route('adminHome') }}');
                                     }
                                 });
                             },
@@ -131,6 +134,72 @@
                                 swal.fire({
                                     title: 'Gagal Menyetujui Registrasi Yayasan',
                                     text: 'Terjadi kesalahan saat memproses approval.',
+                                    icon: 'error',
+                                    confirmButtonText: 'OK'
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+
+            $('#btnDisapproveYayasan').on('click', function(e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Tolak pendaftaran yayasan ini?',
+                    text: 'Tuliskan alasan penolakan untuk disampaikan ke pendaftar:',
+                    input: 'textarea',
+                    inputPlaceholder: 'Contoh: Dokumen legalitas tidak terbaca / tidak valid.',
+                    inputAttributes: {
+                        'aria-label': 'Tuliskan alasan penolakan'
+                    },
+                    showCancelButton: true,
+                    confirmButtonText: 'Tolak Pengajuan',
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonText: 'Batal',
+                    inputValidator: (value) => {
+                        if (!value || !value.trim()) {
+                            return 'Alasan penolakan wajib diisi!';
+                        }
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed && result.value) {
+                        let formData = new FormData();
+                        formData.append('_token', '{{ csrf_token() }}');
+                        formData.append('id', {{ $approvalYayasan->id }});
+                        formData.append('comment', result.value.trim());
+
+                        $.ajax({
+                            type: 'POST',
+                            url: "{{ route('disapproveYayasan') }}",
+                            data: formData,
+                            cache: false,
+                            contentType: false,
+                            processData: false,
+                            success: (data) => {
+                                let swalTitle = 'Gagal Menolak Pengajuan';
+                                let swalIcon = 'error';
+                                if(data.success) {
+                                    swalTitle = 'Pengajuan Yayasan Telah Ditolak';
+                                    swalIcon = 'success';
+                                }
+
+                                swal.fire({
+                                    title: swalTitle,
+                                    text: data.message,
+                                    icon: swalIcon,
+                                    confirmButtonText: 'OK'
+                                }).then((res) => {
+                                    if(res.isConfirmed) {
+                                        if(data.success) window.location.replace('{{ route('adminHome') }}');
+                                    }
+                                });
+                            },
+                            error: () => {
+                                swal.fire({
+                                    title: 'Gagal Menolak Pengajuan',
+                                    text: 'Terjadi kesalahan saat memproses penolakan.',
                                     icon: 'error',
                                     confirmButtonText: 'OK'
                                 });

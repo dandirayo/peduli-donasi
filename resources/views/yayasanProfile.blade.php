@@ -183,6 +183,7 @@
                                 <th scope="col">Kurir</th>
                                 <th scope="col">Resi</th>
                                 <th scope="col">Status Pengiriman</th>
+                                <th scope="col">Aksi</th>
                             </tr>
                             </thead>
                         </table>
@@ -570,16 +571,83 @@
                             </div>
                         </div>
                         <div class="form-group pt-3">
-                            <label for="exampleFormControlInput1">Nama Yayasan</label>
-                            <input class="form-control" name="name" id="exampleFormControlInput1" placeholder="Nama Yayasan" value="{{ $yayasan->name }}">
-                        </div>
-
-
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
                             <button type="submit" form="formInputEditYayasan" class="btn button1">Ubah Yayasan</button>
                         </div>
                     </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Donasi Masuk -->
+    <div class="modal fade" id="modalDetailDonasi" tabindex="-1" role="dialog" aria-labelledby="modalDetailDonasiTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalDetailDonasiTitle">Detail Donasi Masuk</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <span class="text-muted small d-block">Nama Donatur</span>
+                            <strong id="detail-nama-pengirim" class="fs-6">-</strong>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted small d-block">Nomor Telepon</span>
+                            <strong id="detail-telp-pengirim" class="fs-6">-</strong>
+                        </div>
+                        <div class="col-12">
+                            <span class="text-muted small d-block">Alamat Pengirim</span>
+                            <p id="detail-alamat-pengirim" class="mb-0 text-dark">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted small d-block">Tujuan Donasi</span>
+                            <strong id="detail-tujuan-donasi">-</strong>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="text-muted small d-block">Jumlah Barang</span>
+                            <strong id="detail-jumlah-barang">-</strong>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="text-muted small d-block">Kondisi Barang</span>
+                            <strong id="detail-kondisi-barang">-</strong>
+                        </div>
+                        <div class="col-12">
+                            <span class="text-muted small d-block">Deskripsi Barang</span>
+                            <p id="detail-deskripsi-barang" class="bg-light p-3 rounded mb-0">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted small d-block">Ekspedisi / Kurir</span>
+                            <strong id="detail-kurir">-</strong>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="text-muted small d-block">Nomor Resi</span>
+                            <strong id="detail-resi">-</strong>
+                        </div>
+                        <div class="col-12">
+                            <span class="text-muted small d-block">Status Pengiriman</span>
+                            <span id="detail-status" class="pd-status-badge">-</span>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-2">Foto Barang Donasi</h6>
+                    <div class="row g-2" id="detail-images-container">
+                        <div class="col-4">
+                            <img id="detail-img-1" src="" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="img-fluid rounded border" style="height: 140px; width: 100%; object-fit: cover;">
+                        </div>
+                        <div class="col-4">
+                            <img id="detail-img-2" src="" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="img-fluid rounded border" style="height: 140px; width: 100%; object-fit: cover;">
+                        </div>
+                        <div class="col-4">
+                            <img id="detail-img-3" src="" onerror="this.onerror=null; this.src='{{ asset('/storage/images/noimage.png') }}'" class="img-fluid rounded border" style="height: 140px; width: 100%; object-fit: cover;">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>
@@ -591,6 +659,7 @@
 @section('topScript')
     <script type="text/javascript" src="https://cdn.datatables.net/v/bs5/dt-1.12.1/datatables.min.js"></script>
 @endsection
+
 @section('topStyle')
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/bs5/dt-1.12.1/datatables.min.css"/>
 @endsection
@@ -1115,8 +1184,95 @@
                     {data: 'nama_pengirim', title: 'Nama Pengirim'},
                     {data: 'kurir', title: 'Kurir'},
                     {data: 'resi', title: 'Resi'},
-                    {data: 'status', title: 'Status Pengiriman'},
+                    {
+                        data: 'status',
+                        title: 'Status Pengiriman',
+                        render: function(data) {
+                            let badgeClass = (data === 'Donasi Selesai' || data === 'Pengiriman Selesai') ? 'bg-success text-white' : 'pd-status-badge';
+                            return '<span class="' + badgeClass + ' px-2 py-1 rounded small">' + (data || 'Diproses') + '</span>';
+                        }
+                    },
+                    {
+                        data: 'id',
+                        title: 'Aksi',
+                        orderable: false,
+                        searchable: false,
+                        className: 'action-col text-nowrap',
+                        render: function(data, type, row) {
+                            let isDone = (row.status === 'Donasi Selesai' || row.status === 'Pengiriman Selesai');
+                            let btnConfirm = isDone ? '' : '<button type="button" class="btn btn-sm button1 me-1 btn-confirm-donasi" data-id="' + data + '" title="Konfirmasi Terima Barang"><i class="fa-solid fa-check me-1"></i>Terima</button>';
+                            let rowDataAttr = encodeURIComponent(JSON.stringify(row));
+                            let btnDetail = '<button type="button" class="btn btn-sm pd-btn-secondary btn-detail-donasi" data-row="' + rowDataAttr + '" title="Lihat Detail Donasi"><i class="fa-solid fa-eye"></i></button>';
+                            return '<div class="d-flex align-items-center">' + btnConfirm + btnDetail + '</div>';
+                        }
+                    }
                 ]
+            });
+
+            $(document).on('click', '.btn-detail-donasi', function(e) {
+                e.preventDefault();
+                let rowData = JSON.parse(decodeURIComponent($(this).data('row')));
+
+                $('#detail-nama-pengirim').text(rowData.nama_pengirim || '-');
+                $('#detail-telp-pengirim').text(rowData.no_tlp_pengirim || '-');
+                $('#detail-alamat-pengirim').text(rowData.alamat_pengirim || '-');
+                $('#detail-tujuan-donasi').text(rowData.tujuan_donasi || '-');
+                $('#detail-jumlah-barang').text((rowData.jumlah || '-') + ' barang');
+                $('#detail-kondisi-barang').text(rowData.kondisi || '-');
+                $('#detail-deskripsi-barang').text(rowData.deskripsi_barang || '-');
+                $('#detail-kurir').text(rowData.kurir || 'Belum diinput');
+                $('#detail-resi').text(rowData.resi || 'Belum tersedia');
+                $('#detail-status').text(rowData.status || '-');
+
+                const baseStorage = '{{ asset('storage') }}/';
+                $('#detail-img-1').attr('src', rowData.image1 ? baseStorage + rowData.image1 : noImageSrc);
+                $('#detail-img-2').attr('src', rowData.image2 ? baseStorage + rowData.image2 : noImageSrc);
+                $('#detail-img-3').attr('src', rowData.image3 ? baseStorage + rowData.image3 : noImageSrc);
+
+                let detailModal = new bootstrap.Modal(document.getElementById('modalDetailDonasi'));
+                detailModal.show();
+            });
+
+            $(document).on('click', '.btn-confirm-donasi', function(e) {
+                e.preventDefault();
+                let donationId = $(this).data('id');
+
+                Swal.fire({
+                    title: 'Konfirmasi Penerimaan Barang',
+                    text: 'Apakah barang donasi ini sudah sampai dan diterima dengan baik oleh yayasan?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Sudah Diterima',
+                    cancelButtonText: 'Batal',
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            type: 'POST',
+                            url: "{{ route('confirmDonationReceived') }}",
+                            data: {
+                                _token: '{{ csrf_token() }}',
+                                donation_id: donationId
+                            },
+                            success: (data) => {
+                                if (data.success) {
+                                    Swal.fire({
+                                        title: 'Berhasil!',
+                                        text: data.message,
+                                        icon: 'success',
+                                        confirmButtonText: 'OK'
+                                    }).then(() => {
+                                        donaturTable.ajax.reload(null, false);
+                                    });
+                                } else {
+                                    Swal.fire('Gagal', data.message || 'Terjadi kesalahan', 'error');
+                                }
+                            },
+                            error: () => {
+                                Swal.fire('Gagal', 'Terjadi kesalahan server saat konfirmasi.', 'error');
+                            }
+                        });
+                    }
+                });
             });
         });
     </script>

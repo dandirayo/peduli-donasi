@@ -21,9 +21,11 @@ class ArticleController extends Controller
         $id = $request->get('id');
         $article = Article::with(['user'])->find($id);
 
-        $totalArticle = Article::get('id')->count();
+        if ($article === null) {
+            abort(404);
+        }
 
-        $otherArticles = Article::where('id', '!=', $id)->get()->shuffle()->take(6);
+        $otherArticles = Article::where('id', '!=', $id)->inRandomOrder()->take(6)->get();
 
         return view('artikelDetail', [
             'article' => $article,
