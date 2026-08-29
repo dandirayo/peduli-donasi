@@ -45,9 +45,12 @@ class ApprovalController extends Controller
         $disapprovedApproval = ApprovalYayasan::where('user_id', $user->id)
             ->where('status', 'disapproved')->latest()->first();
 
+        $kategoriDonasi = \App\Models\KategoriDonasi::all();
+
         return view('daftarYayasan', [
             'pendingApprovalYayasan' => $pendingApprovalYayasan,
             'disapprovedApproval' => $disapprovedApproval,
+            'kategoriDonasi' => $kategoriDonasi,
         ]);
     }
 
@@ -55,6 +58,15 @@ class ApprovalController extends Controller
     {
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::YAYASAN_DAFTAR_GAGAL;
+
+        $user = $request->user();
+
+        if($user === null) $retMessage = PeduliDonasiConstants::LOGIN_DAHULU;
+        else {
+            $yayasan = Yayasan::where('user_id', $user->id)->first();
+            if($yayasan) $retMessage = PeduliDonasiConstants::YAYASAN_DAFTAR_GAGAL_EXIST;
+            else {
+                $approvalYayasan = ApprovalYayasan::where([
 
         $user = $request->user();
 
@@ -81,23 +93,35 @@ class ApprovalController extends Controller
                         'description' => ['required', 'string', 'max:255'],
                         'donation_purposes' => ['required', 'string', 'max:255'],
                         'logo' => ['required', 'mimetypes:image/jpeg,image/png', 'max:4096'],
-                        'category_food' => ['numeric'],
-                        'category_stationary' => ['numeric'],
-                        'category_clothes' => ['numeric'],
+                        'categories' => ['required', 'array', 'min:1'],
+                        'categories.*' => ['exists:kategori_donasi,id'],
                         'yayasan_documents' => ['required', 'mimetypes:application/pdf', 'file', 'max:8192']
                     ]);
                     $validatedData['user_id'] = $user->id;
                     $validatedData['status'] = 'new';
                     $validatedData['logo'] = $request->file('logo')->store('logo', 'public');
                     $validatedData['yayasan_documents'] = $request->file('yayasan_documents')->store('documents', 'private');
+                    $categories = $validatedData['categories'];
+                    unset($validatedData['categories']);
 
                     try {
-                        $newApprovalYayasan = ApprovalYayasan::create($validatedData);
-                        if($newApprovalYayasan) {
-                            $retSuccess = true;
-                            $retMessage = PeduliDonasiConstants::YAYASAN_DAFTAR_BERHASIL;
-                        }
+                        DB::transaction(function () use ($validatedData, $categories, &$retSuccess, &$retMessage) {
+                            $newApprovalYayasan = ApprovalYayasan::create($validatedData);
+                            if($newApprovalYayasan) {
+                                foreach($categories as $catId) {
+                                    DB::table('approval_yayasan_categories')->insert([
+                                        'approval_yayasan_id' => $newApprovalYayasan->id,
+                                        'kategori_donasi_id' => $catId,
+                                        'created_at' => now(),
+                                        'updated_at' => now(),
+                                    ]);
+                                }
+                                $retSuccess = true;
+                                $retMessage = PeduliDonasiConstants::YAYASAN_DAFTAR_BERHASIL;
+                            }
+                        });
                     } catch (\Exception $e) {
+                        Log::error('Gagal daftar yayasan', ['message' => $e->getMessage()]);
                         $retMessage = PeduliDonasiConstants::YAYASAN_DAFTAR_GAGAL_INSERT;
                     }
                 }
@@ -134,24 +158,14 @@ class ApprovalController extends Controller
                     ]);
 
                     if($yayasan) {
-                        if($approvalYayasan->category_food == 1) {
+                        $categories = DB::table('approval_yayasan_categories')
+                            ->where('approval_yayasan_id', $approvalYayasan->id)
+                            ->pluck('kategori_donasi_id');
+                            
+                        foreach($categories as $catId) {
                             KategoriDonasiYayasan::create([
                                 'yayasan_id' => $yayasan->id,
-                                'kategori_donasi_id' => 1
-                            ]);
-                        }
-
-                        if($approvalYayasan->category_stationary == 1) {
-                            KategoriDonasiYayasan::create([
-                                'yayasan_id' => $yayasan->id,
-                                'kategori_donasi_id' => 3
-                            ]);
-                        }
-
-                        if($approvalYayasan->category_clothes == 1) {
-                            KategoriDonasiYayasan::create([
-                                'yayasan_id' => $yayasan->id,
-                                'kategori_donasi_id' => 2
+                                'kategori_donasi_id' => $catId
                             ]);
                         }
 

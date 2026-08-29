@@ -175,24 +175,21 @@
 
                                         <div class="form-group pt-3">
                                             <label for="exampleFormControlTextarea1">Kebutuhan Yayasan</label>
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" value="1" id="category_food" name="category_food">
-                                                <label class="form-check-label" for="flexCheckDefault">
-                                                    Food
-                                                </label>
-                                            </div>
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" value="1" id="category_stationary" name="category_stationary">
-                                                <label class="form-check-label" for="flexCheckChecked">
-                                                    Stationary
-                                                </label>
-                                            </div>
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" value="1" id="category_clothes" name="category_clothes">
-                                                <label class="form-check-label" for="flexCheckChecked">
-                                                    Clothes
-                                                </label>
-                                            </div>
+                                            @if(isset($kategoriDonasi))
+                                                @foreach($kategoriDonasi as $kategori)
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" value="{{ $kategori->id }}" id="category_{{ $kategori->id }}" name="categories[]">
+                                                        <label class="form-check-label" for="category_{{ $kategori->id }}">
+                                                            {{ $kategori->name }}
+                                                        </label>
+                                                    </div>
+                                                @endforeach
+                                            @endif
+                                            @error('categories')
+                                            <span class="invalid-feedback d-block" role="alert">
+                                                <strong>{{ $message }}</strong>
+                                            </span>
+                                            @enderror
                                         </div>
 
                                         <div class="form-group pt-3">

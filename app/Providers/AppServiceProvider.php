@@ -38,9 +38,14 @@ class AppServiceProvider extends ServiceProvider
                     ->latest()
                     ->take(10)
                     ->get();
+                $unreadNotificationsCount = Notification::where('user_id', Auth::id())
+                    ->where('isNew', 1)
+                    ->count();
                 $view->with('userNotifications', $userNotifications);
+                $view->with('unreadNotificationsCount', $unreadNotificationsCount);
             } else {
                 $view->with('userNotifications', collect());
+                $view->with('unreadNotificationsCount', 0);
             }
         });
     }

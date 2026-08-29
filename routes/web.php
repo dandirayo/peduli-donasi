@@ -140,3 +140,5 @@ Route::middleware('auth')->post('/changePassword', [ProfileController::class, 'c
 Auth::routes();
 
 Route::get('private/{type}/{filename}', [App\Http\Controllers\FileController::class, 'showPrivateFile'])->name('private.file');
+
+Route::post('notifications/{id}/read', [App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.read');

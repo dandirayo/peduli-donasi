@@ -214,9 +214,9 @@
                         <li class="nav-item dropdown">
                             <a id="notificationDropdown" class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="Buka notifikasi" v-pre>
                                 <i class="fa-solid fa-bell"></i>
-                                @if(isset($userNotifications) && $userNotifications->count())
-                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem; padding: 0.25em 0.45em;">
-                                        {{ $userNotifications->count() }}
+                                @if(isset($unreadNotificationsCount) && $unreadNotificationsCount > 0)
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                                        {{ $unreadNotificationsCount }}
                                     </span>
                                 @endif
                             </a>
@@ -224,8 +224,8 @@
                             <div class="dropdown-menu dropdown-menu-end pd-notification-menu shadow" aria-labelledby="notificationDropdown" style="width: 320px; max-height: 400px; overflow-y: auto;">
                                 <div class="p-2 border-bottom d-flex justify-content-between align-items-center">
                                     <strong class="small text-uppercase">Notifikasi</strong>
-                                    @if(isset($userNotifications) && $userNotifications->count())
-                                        <span class="badge bg-primary rounded-pill">{{ $userNotifications->count() }}</span>
+                                    @if(isset($unreadNotificationsCount) && $unreadNotificationsCount > 0)
+                                        <span class="badge bg-primary rounded-pill">{{ $unreadNotificationsCount }}</span>
                                     @endif
                                 </div>
                                 @if(isset($userNotifications) && $userNotifications->count())
