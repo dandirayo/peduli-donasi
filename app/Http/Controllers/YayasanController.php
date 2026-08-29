@@ -89,11 +89,11 @@ class YayasanController extends Controller
             $yayasan = Yayasan::find($validatedData['yayasan_id']);
             if($yayasan === null) $retMessage = PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN;
             else {
-                $validatedData['image1'] = $request->file('image1')->store('images/donations', 'public');
-                if($request->image2 === null) $validatedData['image2'] = null;
-                else $validatedData['image2'] = $request->file('image2')->store('images/donations', 'public');
-                if($request->image3 === null) $validatedData['image3'] = null;
-                else $validatedData['image3'] = $request->file('image3')->store('images/donations', 'public');
+                $validatedData['image1'] = $request->file('image1')->store('images/donations', 'private');
+                if ($request->file('image2') == null) $validatedData['image2'] = null;
+                else $validatedData['image2'] = $request->file('image2')->store('images/donations', 'private');
+                if ($request->file('image3') == null) $validatedData['image3'] = null;
+                else $validatedData['image3'] = $request->file('image3')->store('images/donations', 'private');
 
                 try {
                     DB::transaction(function () use ($validatedData, $yayasan, &$retSuccess, &$retMessage) {

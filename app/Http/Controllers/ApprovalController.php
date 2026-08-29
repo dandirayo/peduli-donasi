@@ -87,7 +87,7 @@ class ApprovalController extends Controller
                     $validatedData['user_id'] = $user->id;
                     $validatedData['status'] = 'new';
                     $validatedData['logo'] = $request->file('logo')->store('logo', 'public');
-                    $validatedData['yayasan_documents'] = $request->file('yayasan_documents')->store('documents', 'public');
+                    $validatedData['yayasan_documents'] = $request->file('yayasan_documents')->store('documents', 'private');
 
                     try {
                         $newApprovalYayasan = ApprovalYayasan::create($validatedData);

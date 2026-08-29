@@ -17,18 +17,27 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             RoleSeeder::class,
-            UserSeeder::class,
-            YayasanSeeder::class,
-            YayasanAccountSeeder::class,
-            ProgramYayasanSeeder::class,
-            ActivityYayasanSeeder::class,
             SiteSettingSeeder::class,
-            ArticleSeeder::class,
             KategoriDonasiSeeder::class,
-            KategoriDonasiYayasanSeeder::class,
-            FaqSeeder::class,
-            DiscussionSeeder::class,
-            DiscussionDetailSeeder::class
         ]);
+
+        if (app()->environment('production')) {
+            $this->command->info('Production environment detected. Core seeders executed.');
+            $this->command->warn('To create an admin user in production, use: php artisan make:admin');
+        } else {
+            $this->command->info('Local environment detected. Executing dummy seeders.');
+            $this->call([
+                UserSeeder::class,
+                YayasanSeeder::class,
+                YayasanAccountSeeder::class,
+                ProgramYayasanSeeder::class,
+                ActivityYayasanSeeder::class,
+                ArticleSeeder::class,
+                KategoriDonasiYayasanSeeder::class,
+                FaqSeeder::class,
+                DiscussionSeeder::class,
+                DiscussionDetailSeeder::class
+            ]);
+        }
     }
 }

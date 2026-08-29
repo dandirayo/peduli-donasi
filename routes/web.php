@@ -138,3 +138,5 @@ Route::middleware('role:admin')->prefix('admin')->group(function() {
 Route::middleware('auth')->post('/changePassword', [ProfileController::class, 'changePassword'])->name('changePassword');
 
 Auth::routes();
+
+Route::get('private/{type}/{filename}', [App\Http\Controllers\FileController::class, 'showPrivateFile'])->name('private.file');
