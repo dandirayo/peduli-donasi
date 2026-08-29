@@ -6,6 +6,9 @@ services:
       target: app
     image: peduli-donasi-app
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     environment: &app-env
       APP_NAME: ${APP_NAME:-Peduli Donasi}
       APP_ENV: ${APP_ENV:-production}
@@ -17,7 +20,7 @@ services:
       LOG_DEPRECATIONS_CHANNEL: ${LOG_DEPRECATIONS_CHANNEL:-null}
       LOG_LEVEL: ${LOG_LEVEL:-warning}
       DB_CONNECTION: ${DB_CONNECTION:-mysql}
-      DB_HOST: ${DB_HOST:-127.0.0.1}
+      DB_HOST: ${DB_HOST:-db}
       DB_PORT: ${DB_PORT:-3306}
       DB_DATABASE: ${DB_DATABASE:-peduli_donasi}
       DB_USERNAME: ${DB_USERNAME:-peduli_donasi}
@@ -63,6 +66,9 @@ services:
       target: app
     image: peduli-donasi-app
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     command: php artisan queue:work --tries=3 --timeout=90
     environment:
       <<: *app-env
@@ -78,6 +84,9 @@ services:
       target: app
     image: peduli-donasi-app
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     command: php artisan schedule:work
     environment:
       <<: *app-env
@@ -112,10 +121,16 @@ services:
     image: mariadb:10.11
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD:-secret}"
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD}"
       MYSQL_DATABASE: "${DB_DATABASE:-peduli_donasi}"
       MYSQL_USER: "${DB_USERNAME:-peduli_donasi}"
-      MYSQL_PASSWORD: "${DB_PASSWORD:-secret}"
+      MYSQL_PASSWORD: "${DB_PASSWORD}"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     volumes:
       - peduli_donasi_db:/var/lib/mysql
     networks:

@@ -9,10 +9,24 @@ on:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    
+    services:
+      mysql:
+        image: mysql:5.7
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: yes
+          MYSQL_DATABASE: testing
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
     
+    - name: Setup Node
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+
     - name: Setup PHP
       uses: shivammathur/setup-php@v2
       with:
@@ -22,8 +36,16 @@ jobs:
     - name: Copy .env
       run: php -r "file_exists('.env') || copy('.env.example', '.env');"
       
+    - name: Validate composer
+      run: composer validate --strict
+
     - name: Install Dependencies
       run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+      
+    - name: Install NPM Dependencies & Build
+      run: |
+        npm ci
+        npm run production
       
     - name: Generate key
       run: php artisan key:generate
@@ -31,5 +53,22 @@ jobs:
     - name: Directory Permissions
       run: chmod -R 777 storage bootstrap/cache
       
-    # - name: Execute tests (PHPUnit)
-    #   run: vendor/bin/phpunit
+    - name: Run Migrations
+      env:
+        DB_CONNECTION: mysql
+        DB_DATABASE: testing
+        DB_HOST: 127.0.0.1
+        DB_PORT: 3306
+        DB_USERNAME: root
+        DB_PASSWORD: ''
+      run: php artisan migrate --force
+      
+    - name: Execute tests (PHPUnit)
+      env:
+        DB_CONNECTION: mysql
+        DB_DATABASE: testing
+        DB_HOST: 127.0.0.1
+        DB_PORT: 3306
+        DB_USERNAME: root
+        DB_PASSWORD: ''
+      run: vendor/bin/phpunit

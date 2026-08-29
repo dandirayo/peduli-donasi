@@ -137,13 +137,20 @@ class ApprovalController extends Controller
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_GAGAL;
 
-        $approvalYayasan = ApprovalYayasan::where('id', $request->id)->lockForUpdate()->first();
-        if($approvalYayasan === null) $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_TIDAK_DITEMUKAN;
-        else if($approvalYayasan->status != 'new') $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_GAGAL_NOT_NEW;
-        else {
-            try {
-                DB::transaction(function () use ($approvalYayasan, &$retSuccess, &$retMessage) {
-                    $yayasan = Yayasan::create([
+        try {
+            DB::transaction(function () use ($request, &$retSuccess, &$retMessage) {
+                $approvalYayasan = ApprovalYayasan::where('id', $request->id)->lockForUpdate()->first();
+                
+                if($approvalYayasan === null) {
+                    $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_TIDAK_DITEMUKAN;
+                } else if($approvalYayasan->status != 'new') {
+                    $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_GAGAL_NOT_NEW;
+                } else {
+                    $yayasan_exist = Yayasan::where('user_id', $approvalYayasan->user_id)->first();
+                    if ($yayasan_exist) {
+                        $retMessage = PeduliDonasiConstants::YAYASAN_DAFTAR_GAGAL_EXIST;
+                    } else {
+                        $yayasan = Yayasan::create([
                         'user_id' => $approvalYayasan->user_id,
                         'name' => $approvalYayasan->name,
                         'city' => $approvalYayasan->city,
@@ -188,15 +195,16 @@ class ApprovalController extends Controller
                         $retSuccess = true;
                         $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_BERHASIL;
                     }
-                });
-            } catch (\Exception $e) {
-                Log::error('Gagal menyetujui yayasan.', [
-                    'approval_yayasan_id' => $request->id,
-                    'message' => $e->getMessage(),
-                ]);
+                    } // close yayasan_exist else
+                }
+            });
+        } catch (\Exception $e) {
+            Log::error('Gagal menyetujui yayasan.', [
+                'approval_yayasan_id' => $request->id,
+                'message' => $e->getMessage(),
+            ]);
 
-                $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_GAGAL_INSERT;
-            }
+            $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_GAGAL_INSERT;
         }
 
         return response()->json([
@@ -210,14 +218,15 @@ class ApprovalController extends Controller
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_TOLAK_GAGAL;
 
-        $approvalYayasan = ApprovalYayasan::where('id', $request->id)->lockForUpdate()->first();
-        if($approvalYayasan === null) {
-            $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_TIDAK_DITEMUKAN;
-        } else if($approvalYayasan->status !== 'new') {
-            $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_GAGAL_NOT_NEW;
-        } else {
-            try {
-                DB::transaction(function () use ($approvalYayasan, $request, &$retSuccess, &$retMessage) {
+        try {
+            DB::transaction(function () use ($request, &$retSuccess, &$retMessage) {
+                $approvalYayasan = ApprovalYayasan::where('id', $request->id)->lockForUpdate()->first();
+                
+                if($approvalYayasan === null) {
+                    $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_TIDAK_DITEMUKAN;
+                } else if($approvalYayasan->status !== 'new') {
+                    $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_GAGAL_NOT_NEW;
+                } else {
                     $comment = $request->input('comment') ?: 'Dokumen atau data yayasan belum memenuhi persyaratan.';
                     $approvalYayasan->status = 'disapproved';
                     $approvalYayasan->comment = $comment;
@@ -232,13 +241,13 @@ class ApprovalController extends Controller
 
                     $retSuccess = true;
                     $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_TOLAK_BERHASIL;
-                });
-            } catch (\Exception $e) {
-                Log::error('Gagal menolak yayasan.', [
-                    'approval_yayasan_id' => $request->id,
-                    'message' => $e->getMessage(),
-                ]);
-            }
+                }
+            });
+        } catch (\Exception $e) {
+            Log::error('Gagal menolak yayasan.', [
+                'approval_yayasan_id' => $request->id,
+                'message' => $e->getMessage(),
+            ]);
         }
 
         return response()->json([

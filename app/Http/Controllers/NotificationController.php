@@ -15,10 +15,12 @@ class NotificationController extends Controller
     public function markAsRead(Request $request, $id)
     {
         $notification = Notification::where('id', $id)->where('user_id', $request->user()->id)->first();
-        if ($notification) {
-            $notification->isNew = 0;
-            $notification->save();
+        if (!$notification) {
+            abort(403, 'Unauthorized or Notification not found');
         }
+
+        $notification->isNew = 0;
+        $notification->save();
 
         return back();
     }
