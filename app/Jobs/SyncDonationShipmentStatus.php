@@ -18,8 +18,9 @@ class SyncDonationShipmentStatus implements ShouldQueue
     use SerializesModels;
 
     public $tries = 3;
-
-    public $timeout = 20;
+    public $timeout = 60;
+    public $backoff = 30; // wait 30 seconds before retrying
+    public $maxExceptions = 2; // fail after 2 exceptions
 
     private $donation;
 
@@ -28,8 +29,18 @@ class SyncDonationShipmentStatus implements ShouldQueue
         $this->donation = $donation;
     }
 
-    public function handle(KurirSimulatorService $kurirSimulatorService)
+    public function handle(KurirSimulatorService $kurirSimulatorService, \App\Services\DonationStatusService $donationStatusService)
     {
-        $kurirSimulatorService->syncDonationStatus($this->donation);
+        $status = $kurirSimulatorService->getShipmentStatus($this->donation->resi_kurir);
+        if ($status !== '') {
+            $donationStatusService->transition(
+                $this->donation,
+                $status,
+                null,
+                'Sync from Kurir Simulator via Queue'
+            );
+        } else {
+            throw new \Exception("Gagal cek status shipment: " . $this->donation->resi_kurir);
+        }
     }
 }

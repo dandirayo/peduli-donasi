@@ -25,17 +25,19 @@ class ProfileController extends Controller
         $userId = $request->user()->id;
 
         $user = User::with(['donation.yayasan'])->find($userId);
-        $donationPoints = 0;
-        if($user->donation !== null) {
-            foreach ($user->donation as $donation) {
-                $this->kurirSimulatorService->syncDonationStatus($donation);
-
-                if($donation->status == PeduliDonasiConstants::DONASI_STATUS_SELESAI) $donationPoints = $donationPoints + 1;
-            }
-        }
+        // We use pagination for donations instead of loading all at once to avoid memory issues if user has many donations
+        $donations = \App\Models\Donation::with('yayasan')
+            ->where('user_id', $userId)
+            ->latest()
+            ->paginate(10);
+            
+        $donationPoints = \App\Models\Donation::where('user_id', $userId)
+            ->where('status', PeduliDonasiConstants::DONASI_STATUS_SELESAI)
+            ->count();
 
         return view('userProfile', [
             'user' => $user,
+            'donations' => $donations,
             'donationPoints' => $donationPoints
         ]);
     }

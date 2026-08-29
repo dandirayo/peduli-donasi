@@ -84,7 +84,7 @@ class YayasanController extends Controller
             $validatedData['user_id'] = $request->user()->id;
             $validatedData['nama_kurir'] = null;
             $validatedData['resi_kurir'] = null;
-            $validatedData['status'] = PeduliDonasiConstants::DONASI_STATUS_MENUNGGU_RESSI;
+            $validatedData['status'] = PeduliDonasiConstants::DONASI_STATUS_KURIR_PENDING;
 
             $yayasan = Yayasan::find($validatedData['yayasan_id']);
             if($yayasan === null) $retMessage = PeduliDonasiConstants::YAYASAN_TIDAK_DITEMUKAN;
@@ -99,22 +99,21 @@ class YayasanController extends Controller
                     DB::transaction(function () use ($validatedData, $yayasan, &$retSuccess, &$retMessage) {
                         $newDonation = Donation::create($validatedData);
                         if(!$newDonation) return;
+                        
+                        // Log initial history
+                        DB::table('donation_status_history')->insert([
+                            'donation_id' => $newDonation->id,
+                            'status' => $newDonation->status,
+                            'changed_by' => $validatedData['user_id'],
+                            'notes' => 'Donation created',
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
 
-                        $shipment = $this->kurirSimulatorService->createShipment($newDonation, $yayasan);
-                        if($shipment['success']) {
-                            $newDonation->resi_kurir = $shipment['resi'];
-                            $newDonation->status = $shipment['status'];
-                            $newDonation->nama_kurir = $shipment['nama_kurir'];
-                            $newDonation->save();
+                        // Dispatch queue job instead of direct API call
+                        \App\Jobs\CreateShipmentJob::dispatch($newDonation->id, $yayasan->id);
 
-                            $retMessage = PeduliDonasiConstants::DONASI_BERHASIL;
-                        } else {
-                            $newDonation->status = PeduliDonasiConstants::DONASI_STATUS_KURIR_PENDING;
-                            $newDonation->save();
-
-                            $retMessage = PeduliDonasiConstants::DONASI_BERHASIL_KURIR_PENDING;
-                        }
-
+                        $retMessage = PeduliDonasiConstants::DONASI_BERHASIL_KURIR_PENDING;
                         $retSuccess = true;
                     });
                 } catch (\Throwable $e) {
@@ -182,8 +181,14 @@ class YayasanController extends Controller
         try {
             $donation->nama_kurir = $validatedData['nama_kurir'];
             $donation->resi_kurir = $validatedData['resi_kurir'];
-            $donation->status = PeduliDonasiConstants::DONASI_STATUS_MENUNGGU_PICKUP;
-            $donation->save();
+            
+            $statusService = new \App\Services\DonationStatusService();
+            $statusService->transition(
+                $donation,
+                \App\Services\DonationStatusService::STATE_WAITING_PICKUP,
+                $request->user()->id,
+                'Donatur inputted resi manually'
+            );
 
             $retSuccess = true;
             $retMessage = PeduliDonasiConstants::DONASI_INPUT_RESI_BERHASIL;
@@ -565,7 +570,6 @@ class YayasanController extends Controller
             $donationList = Donation::with(['user'])->where('yayasan_id', $yayasan->id)->latest()->get();
             $data = [];
             foreach($donationList as $donation) {
-                $this->kurirSimulatorService->syncDonationStatus($donation);
 
                 array_push($data, array(
                     'id' => $donation->id,
@@ -613,19 +617,31 @@ class YayasanController extends Controller
             ], 404);
         }
 
-        $donation->status = PeduliDonasiConstants::DONASI_STATUS_SELESAI;
-        $donation->save();
-
-        Notification::create([
-            'user_id' => $donation->user_id,
-            'title' => 'Donasi Barang Telah Diterima',
-            'detail' => 'Donasi barang Anda untuk ' . $yayasan->name . ' telah dikonfirmasi dan diterima dengan baik. Terima kasih atas kepedulian Anda!',
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Donasi berhasil dikonfirmasi selesai.',
-        ]);
+        try {
+            $statusService = new \App\Services\DonationStatusService();
+            $statusService->transition(
+                $donation,
+                \App\Services\DonationStatusService::STATE_COMPLETED,
+                $request->user()->id,
+                'Yayasan confirmed reception'
+            );
+            
+            Notification::create([
+                'user_id' => $donation->user_id,
+                'title' => 'Donasi Barang Telah Diterima',
+                'detail' => 'Donasi barang Anda untuk ' . $yayasan->name . ' telah dikonfirmasi dan diterima dengan baik. Terima kasih atas kepedulian Anda!',
+            ]);
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Donasi berhasil dikonfirmasi selesai.',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 400);
+        }
     }
 
     private function getOwnedYayasan(Request $request, $yayasanId)

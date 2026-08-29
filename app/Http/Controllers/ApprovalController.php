@@ -9,6 +9,8 @@ use App\Models\Yayasan;
 use App\Utils\PeduliDonasiConstants;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+use App\Models\User;
 
 class ApprovalController extends Controller
 {
@@ -111,59 +113,68 @@ class ApprovalController extends Controller
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_GAGAL;
 
-        $approvalYayasan = ApprovalYayasan::find($request->id);
+        $approvalYayasan = ApprovalYayasan::where('id', $request->id)->lockForUpdate()->first();
         if($approvalYayasan === null) $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_TIDAK_DITEMUKAN;
         else if($approvalYayasan->status != 'new') $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_GAGAL_NOT_NEW;
         else {
             try {
-                $yayasan = Yayasan::create([
-                    'user_id' => $approvalYayasan->user_id,
-                    'name' => $approvalYayasan->name,
-                    'city' => $approvalYayasan->city,
-                    'address' => $approvalYayasan->address,
-                    'contact' => $approvalYayasan->contact,
-                    'bank_name' => $approvalYayasan->bank_name,
-                    'bank_number' => $approvalYayasan->bank_number,
-                    'bank_owner' => $approvalYayasan->bank_owner,
-                    'description' => $approvalYayasan->description,
-                    'donation_purposes' => $approvalYayasan->donation_purposes,
-                    'logo' => $approvalYayasan->logo
-                ]);
-
-                if($yayasan) {
-                    if($approvalYayasan->category_food == 1) {
-                        KategoriDonasiYayasan::create([
-                            'yayasan_id' => $yayasan->id,
-                            'kategori_donasi_id' => 1
-                        ]);
-                    }
-
-                    if($approvalYayasan->category_stationary == 1) {
-                        KategoriDonasiYayasan::create([
-                            'yayasan_id' => $yayasan->id,
-                            'kategori_donasi_id' => 3
-                        ]);
-                    }
-
-                    if($approvalYayasan->category_clothes == 1) {
-                        KategoriDonasiYayasan::create([
-                            'yayasan_id' => $yayasan->id,
-                            'kategori_donasi_id' => 2
-                        ]);
-                    }
-
-                    $approvalYayasan->status = 'approved';
-                    $approvalYayasan->save();
-
-                    $notification = Notification::create([
+                DB::transaction(function () use ($approvalYayasan, &$retSuccess, &$retMessage) {
+                    $yayasan = Yayasan::create([
                         'user_id' => $approvalYayasan->user_id,
-                        'title' => 'Registrasi Yayasan Anda Telah Disetujui',
-                        'detail' => 'Yayasan anda dengan nama ' . $yayasan->name . ' telah disetujui!'
+                        'name' => $approvalYayasan->name,
+                        'city' => $approvalYayasan->city,
+                        'address' => $approvalYayasan->address,
+                        'contact' => $approvalYayasan->contact,
+                        'bank_name' => $approvalYayasan->bank_name,
+                        'bank_number' => $approvalYayasan->bank_number,
+                        'bank_owner' => $approvalYayasan->bank_owner,
+                        'description' => $approvalYayasan->description,
+                        'donation_purposes' => $approvalYayasan->donation_purposes,
+                        'logo' => $approvalYayasan->logo
                     ]);
 
-                    $retSuccess = true;
-                    $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_BERHASIL;
-                }
+                    if($yayasan) {
+                        if($approvalYayasan->category_food == 1) {
+                            KategoriDonasiYayasan::create([
+                                'yayasan_id' => $yayasan->id,
+                                'kategori_donasi_id' => 1
+                            ]);
+                        }
+
+                        if($approvalYayasan->category_stationary == 1) {
+                            KategoriDonasiYayasan::create([
+                                'yayasan_id' => $yayasan->id,
+                                'kategori_donasi_id' => 3
+                            ]);
+                        }
+
+                        if($approvalYayasan->category_clothes == 1) {
+                            KategoriDonasiYayasan::create([
+                                'yayasan_id' => $yayasan->id,
+                                'kategori_donasi_id' => 2
+                            ]);
+                        }
+
+                        $approvalYayasan->status = 'approved';
+                        $approvalYayasan->approved_at = now();
+                        $approvalYayasan->save();
+
+                        Notification::create([
+                            'user_id' => $approvalYayasan->user_id,
+                            'title' => 'Registrasi Yayasan Anda Telah Disetujui',
+                            'detail' => 'Yayasan anda dengan nama ' . $yayasan->name . ' telah disetujui!'
+                        ]);
+
+                        $user = User::find($approvalYayasan->user_id);
+                        if ($user) {
+                            $user->role_id = 3; // Upgrade to yayasan role
+                            $user->save();
+                        }
+
+                        $retSuccess = true;
+                        $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_BERHASIL;
+                    }
+                });
             } catch (\Exception $e) {
                 Log::error('Gagal menyetujui yayasan.', [
                     'approval_yayasan_id' => $request->id,
@@ -174,10 +185,10 @@ class ApprovalController extends Controller
             }
         }
 
-        return [
+        return response()->json([
             'success' => $retSuccess,
             'message' => $retMessage
-        ];
+        ]);
     }
 
     public function disapproveYayasan(Request $request)
@@ -185,26 +196,29 @@ class ApprovalController extends Controller
         $retSuccess = false;
         $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_TOLAK_GAGAL;
 
-        $approvalYayasan = ApprovalYayasan::find($request->id);
+        $approvalYayasan = ApprovalYayasan::where('id', $request->id)->lockForUpdate()->first();
         if($approvalYayasan === null) {
             $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_TIDAK_DITEMUKAN;
         } else if($approvalYayasan->status !== 'new') {
             $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_GAGAL_NOT_NEW;
         } else {
             try {
-                $comment = $request->input('comment') ?: 'Dokumen atau data yayasan belum memenuhi persyaratan.';
-                $approvalYayasan->status = 'disapproved';
-                $approvalYayasan->comment = $comment;
-                $approvalYayasan->save();
+                DB::transaction(function () use ($approvalYayasan, $request, &$retSuccess, &$retMessage) {
+                    $comment = $request->input('comment') ?: 'Dokumen atau data yayasan belum memenuhi persyaratan.';
+                    $approvalYayasan->status = 'disapproved';
+                    $approvalYayasan->comment = $comment;
+                    $approvalYayasan->rejected_at = now();
+                    $approvalYayasan->save();
 
-                Notification::create([
-                    'user_id' => $approvalYayasan->user_id,
-                    'title' => 'Pengajuan Yayasan Ditolak',
-                    'detail' => 'Pengajuan pendaftaran yayasan ' . $approvalYayasan->name . ' ditolak. Alasan: ' . $comment,
-                ]);
+                    Notification::create([
+                        'user_id' => $approvalYayasan->user_id,
+                        'title' => 'Pengajuan Yayasan Ditolak',
+                        'detail' => 'Pengajuan pendaftaran yayasan ' . $approvalYayasan->name . ' ditolak. Alasan: ' . $comment,
+                    ]);
 
-                $retSuccess = true;
-                $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_TOLAK_BERHASIL;
+                    $retSuccess = true;
+                    $retMessage = PeduliDonasiConstants::APPROVAL_YAYASAN_TOLAK_BERHASIL;
+                });
             } catch (\Exception $e) {
                 Log::error('Gagal menolak yayasan.', [
                     'approval_yayasan_id' => $request->id,
@@ -213,9 +227,9 @@ class ApprovalController extends Controller
             }
         }
 
-        return [
+        return response()->json([
             'success' => $retSuccess,
             'message' => $retMessage
-        ];
+        ]);
     }
 }
