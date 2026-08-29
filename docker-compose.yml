@@ -6,7 +6,7 @@ services:
       target: app
     image: peduli-donasi-app
     restart: unless-stopped
-    environment:
+    environment: &app-env
       APP_NAME: ${APP_NAME:-Peduli Donasi}
       APP_ENV: ${APP_ENV:-production}
       APP_KEY: ${APP_KEY:?APP_KEY wajib diisi}
@@ -25,7 +25,7 @@ services:
       BROADCAST_DRIVER: ${BROADCAST_DRIVER:-log}
       CACHE_DRIVER: ${CACHE_DRIVER:-file}
       FILESYSTEM_DRIVER: ${FILESYSTEM_DRIVER:-local}
-      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-sync}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-database}
       SESSION_DRIVER: ${SESSION_DRIVER:-file}
       SESSION_LIFETIME: ${SESSION_LIFETIME:-120}
       MAIL_MAILER: ${MAIL_MAILER:-log}
@@ -56,6 +56,36 @@ services:
     networks:
       - peduli_donasi
 
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    image: peduli-donasi-app
+    restart: unless-stopped
+    command: php artisan queue:work --tries=3 --timeout=90
+    environment:
+      <<: *app-env
+    volumes:
+      - peduli_donasi_storage:/var/www/storage
+    networks:
+      - peduli_donasi
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    image: peduli-donasi-app
+    restart: unless-stopped
+    command: php artisan schedule:work
+    environment:
+      <<: *app-env
+    volumes:
+      - peduli_donasi_storage:/var/www/storage
+    networks:
+      - peduli_donasi
+
   nginx:
     build:
       context: .
@@ -78,9 +108,23 @@ services:
     networks:
       - peduli_donasi
 
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: "${DB_PASSWORD:-secret}"
+      MYSQL_DATABASE: "${DB_DATABASE:-peduli_donasi}"
+      MYSQL_USER: "${DB_USERNAME:-peduli_donasi}"
+      MYSQL_PASSWORD: "${DB_PASSWORD:-secret}"
+    volumes:
+      - peduli_donasi_db:/var/lib/mysql
+    networks:
+      - peduli_donasi
+
 networks:
   peduli_donasi:
     driver: bridge
 
 volumes:
   peduli_donasi_storage:
+  peduli_donasi_db:

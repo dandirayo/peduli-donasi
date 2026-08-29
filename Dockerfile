@@ -29,16 +29,12 @@ FROM php:8.1-fpm AS app
 WORKDIR /var/www
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl \
-    git \
     libfreetype6-dev \
     libjpeg62-turbo-dev \
     libonig-dev \
     libpng-dev \
     libxml2-dev \
     libzip-dev \
-    unzip \
-    zip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install bcmath exif gd mbstring pcntl pdo_mysql zip \
     && apt-get clean \
