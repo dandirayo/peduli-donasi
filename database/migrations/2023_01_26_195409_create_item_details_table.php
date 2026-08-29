@@ -26,6 +26,6 @@ class CreateItemDetailsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('item_detail');
+        Schema::dropIfExists('item_details');
     }
 }
