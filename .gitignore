@@ -13,3 +13,14 @@ yarn-error.log
 /.idea
 /.vscode
 /public/storage
+
+# Security Containment
+/database/*.sql
+/storage/app/public/documents/*
+!/storage/app/public/documents/.gitignore
+/storage/app/public/yayasan_documents/*
+!/storage/app/public/yayasan_documents/.gitignore
+/storage/app/public/images/donations/*
+!/storage/app/public/images/donations/.gitignore
+/storage/app/public/profile-images/*
+!/storage/app/public/profile-images/.gitignore
