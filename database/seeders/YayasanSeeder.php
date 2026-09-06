@@ -17,7 +17,7 @@ class YayasanSeeder extends Seeder
     {
         DB::table('yayasan')->insert([
             [
-                'user_id' => 2,
+                'user_id' => DB::table('users')->where('email', 'yayasan1@pedulidonasi.com')->value('id'),
                 'name' => 'Yayasan Tradisi Gim Rakyat',
                 'city' => 'Bekasi',
                 'address' => 'Jl. Kenari IV Blok D3 No.7, RT.007/RW.0013, Jatibening, Kec. Pd. Gede, Kota Bks, Jawa Barat 17412, Indonesia',
@@ -30,7 +30,7 @@ class YayasanSeeder extends Seeder
                 'logo' => 'logo\1 Yayasan Tradisi Gim Rakyat.PNG'
             ],
             [
-                'user_id' => 3,
+                'user_id' => DB::table('users')->where('email', 'yayasan2@pedulidonasi.com')->value('id'),
                 'name' => 'Yayasan Rahmatan Lil-Alamin',
                 'city' => 'Jakarta Timur',
                 'address' => 'Jl. H. Naman no.60 RT/RW 12/03 Kel. Pondok KelapaKec. Duren Sawit – Jakarta Timur, 13450',
@@ -43,7 +43,7 @@ class YayasanSeeder extends Seeder
                 'logo' => 'logo\2 Yayasan Rahmatan.png'
             ],
             [
-                'user_id' => 4,
+                'user_id' => DB::table('users')->where('email', 'yayasan3@pedulidonasi.com')->value('id'),
                 'name' => 'Yayasan Karya Anak Bangsa',
                 'city' => 'Jakarta Pusat',
                 'address' => 'Jl. Cempaka Putih Tengah No. 42, Jakarta Pusat, DKI Jakarta, 10510',
@@ -56,7 +56,7 @@ class YayasanSeeder extends Seeder
                 'logo' => 'logo\3 Yayasan Karya Anak Bangsa.png'
             ],
             [
-                'user_id' => 5,
+                'user_id' => DB::table('users')->where('email', 'yayasan4@pedulidonasi.com')->value('id'),
                 'name' => 'Yayasan Sayangi Tunas Cilik',
                 'city' => 'Jakarta Selatan',
                 'address' => 'Jl. Dr. Setiabudi No. 190, Jakarta Selatan, DKI Jakarta, 12920',
@@ -69,7 +69,7 @@ class YayasanSeeder extends Seeder
                 'logo' => 'logo\4 Yayasan Sayangi Tunas Cilik.jpg'
             ],
             [
-                'user_id' => 6,
+                'user_id' => DB::table('users')->where('email', 'yayasan5@pedulidonasi.com')->value('id'),
                 'name' => 'Yayasan Masyarakat Ekonomi Syariah',
                 'city' => 'Jakarta Selatan',
                 'address' => 'Jl. Jend. Sudirman Kav. 45-46, Jakarta Selatan, DKI Jakarta, 12930',
@@ -82,7 +82,7 @@ class YayasanSeeder extends Seeder
                 'logo' => 'logo\5 Yayasan Masyarakat Ekonomi Syariah.jpg'
             ],
             [
-                'user_id' => 7,
+                'user_id' => DB::table('users')->where('email', 'yayasan6@pedulidonasi.com')->value('id'),
                 'name' => 'Yayasan Bina Bakti',
                 'city' => 'Jakarta Selatan',
                 'address' => 'Jl. Tebet Timur Dalam III No. 10, Jakarta Selatan, DKI Jakarta, 12810',
@@ -95,7 +95,7 @@ class YayasanSeeder extends Seeder
                 'logo' => 'logo\6 Yayasan Bina Bakti.png'
             ],
             [
-                'user_id' => 8,
+                'user_id' => DB::table('users')->where('email', 'yayasan7@pedulidonasi.com')->value('id'),
                 'name' => 'Yayasan Anak Cendekia',
                 'city' => 'Jakarta Pusat',
                 'address' => 'Jl. Raden Saleh Raya No. 47, Jakarta Pusat, DKI Jakarta, 10430',
@@ -108,7 +108,7 @@ class YayasanSeeder extends Seeder
                 'logo' => 'logo\7 Yayasan Anak Cendekia.jpg'
             ],
             [
-                'user_id' => 9,
+                'user_id' => DB::table('users')->where('email', 'yayasan8@pedulidonasi.com')->value('id'),
                 'name' => 'Yayasan Keberlanjutan Indonesia',
                 'city' => 'Jakarta Pusat',
                 'address' => 'Jl. Kramat Raya No. 111, Jakarta Pusat, DKI Jakarta, 10430',
@@ -121,7 +121,7 @@ class YayasanSeeder extends Seeder
                 'logo' => 'logo\8 Yayasan Keberlanjutan Indonesia.png'
             ],
             [
-                'user_id' => 10,
+                'user_id' => DB::table('users')->where('email', 'yayasan9@pedulidonasi.com')->value('id'),
                 'name' => 'Yayasan Putera Sampoerna',
                 'city' => 'DKI Jakarta',
                 'address' => 'Jl. Jend. Sudirman Kav. 52-53, Jakarta Selatan, DKI Jakarta, 12190',
@@ -134,7 +134,7 @@ class YayasanSeeder extends Seeder
                 'logo' => 'logo\9 Yayasan Putera Sampoerna.jpeg'
             ],
             [
-                'user_id' => 11,
+                'user_id' => DB::table('users')->where('email', 'yayasan10@pedulidonasi.com')->value('id'),
                 'name' => 'Yayasan Kebahagiaan Anak Bangsa',
                 'city' => 'Tanggerang',
                 'address' => 'Jl. Salak Raya No.1, RT.04/RW.03, Pd. Benda, Kec. Pamulang, Kota Tangerang Selatan, Banten 15416',
@@ -149,7 +149,7 @@ class YayasanSeeder extends Seeder
                 'logo' => 'logo\10 Yayasan Kebahagiaan Anak Bangsa.jpg'
             ],
             [
-                'user_id' => 12,
+                'user_id' => DB::table('users')->where('email', 'yayasan11@pedulidonasi.com')->value('id'),
                 'name' => 'Yayasan Marhamah Robbani',
                 'city' => 'Kota Bekasi',
                 'address' => 'Jl. KH. Agus Salim No.V, RT.001/RW.008, Bekasi Jaya, Kec. Bekasi Tim., Kota Bks, Jawa Barat 17112',
@@ -162,7 +162,7 @@ class YayasanSeeder extends Seeder
                 'logo' => 'logo\11 Yayasan Marhamah Robbani.png'
             ],
             [
-                'user_id' => 13,
+                'user_id' => DB::table('users')->where('email', 'yayasan12@pedulidonasi.com')->value('id'),
                 'name' => 'Yayasan Al-Furqon',
                 'city' => 'Kota Bekasi',
                 'address' => 'Jl. KH. Agus Salim No.V, RT.001/RW.008, Bekasi Jaya, Kec. Bekasi Tim., Kota Bks, Jawa Barat 17112',
