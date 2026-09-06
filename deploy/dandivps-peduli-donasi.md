@@ -10,7 +10,7 @@ Project ini adalah aplikasi Laravel 8 dengan Laravel Mix. Auto-deploy berjalan d
 - App root: `/var/www/apps/peduli-donasi`
 - Staging upload: `/home/dandivps-deploy/deploy-staging/peduli-donasi`
 - Backup: `/home/dandivps-deploy/backups/peduli-donasi/previous.tar.gz`
-- URL verifikasi: `http://202.10.47.56:8084/`
+- URL verifikasi: `http://202.10.47.56:8100/`
 
 ## Setup Awal VPS
 
@@ -20,7 +20,7 @@ Jalankan sekali sebagai `root` di VPS:
 
 ```bash
 PROJECT_SLUG=peduli-donasi
-PORT=8084
+PORT=8100
 PHP_FPM_SOCK=$(find /var/run/php -maxdepth 1 -name 'php*-fpm.sock' | sort -V | tail -n 1)
 
 install -d -m 755 -o dandivps-deploy -g www-data /var/www/apps/$PROJECT_SLUG
@@ -47,7 +47,7 @@ APP_NAME="Peduli Donasi"
 APP_ENV=production
 APP_KEY=
 APP_DEBUG=false
-APP_URL=http://202.10.47.56:8084
+APP_URL=http://202.10.47.56:8100
 
 LOG_CHANNEL=stack
 LOG_DEPRECATIONS_CHANNEL=null
@@ -96,7 +96,7 @@ Minimal isi production yang perlu dicek:
 APP_NAME="Peduli Donasi"
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=http://202.10.47.56:8084
+APP_URL=http://202.10.47.56:8100
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -121,7 +121,7 @@ Jalankan sebagai `root`:
 
 ```bash
 PROJECT_SLUG=peduli-donasi
-PORT=8084
+PORT=8100
 PHP_FPM_SOCK=$(find /var/run/php -maxdepth 1 -name 'php*-fpm.sock' | sort -V | tail -n 1)
 
 test -S "$PHP_FPM_SOCK"
