@@ -121,6 +121,7 @@ jobs:
           install -d -m 755 "$backup_dir"
           tar --exclude='./storage/logs/*' -C "$target" -czf "$backup" .
           rsync --archive --delete "$staging/" "$target/" \
+            --no-owner --no-group \
             --exclude='.env' \
             --exclude='storage/app/public/' \
             --exclude='storage/framework/cache/data/' \

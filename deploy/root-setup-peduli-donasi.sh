@@ -70,8 +70,8 @@ fi
 
 chown dandivps-deploy:www-data "$APP_ROOT/.env"
 chmod 640 "$APP_ROOT/.env"
-chown -R dandivps-deploy:www-data "$APP_ROOT/storage" "$APP_ROOT/bootstrap/cache"
-chmod -R ug+rwX "$APP_ROOT/storage" "$APP_ROOT/bootstrap/cache"
+chown -R dandivps-deploy:www-data "$APP_ROOT/storage" "$APP_ROOT/bootstrap"
+chmod -R ug+rwX "$APP_ROOT/storage" "$APP_ROOT/bootstrap"
 
 cat > "/etc/nginx/sites-enabled/$PROJECT_SLUG" <<EOF
 server {
