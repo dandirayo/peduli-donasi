@@ -2,7 +2,7 @@
 set -euo pipefail
 
 PROJECT_SLUG=peduli-donasi
-PORT=8083
+PORT=8084
 APP_ROOT="/var/www/apps/$PROJECT_SLUG"
 PHP_FPM_SOCK="$(find /var/run/php -maxdepth 1 -name 'php*-fpm.sock' | sort -V | tail -n 1)"
 
@@ -29,7 +29,7 @@ APP_NAME="Peduli Donasi"
 APP_ENV=production
 APP_KEY=
 APP_DEBUG=false
-APP_URL=http://202.10.47.56:8083
+APP_URL=http://202.10.47.56:8084
 
 LOG_CHANNEL=stack
 LOG_DEPRECATIONS_CHANNEL=null

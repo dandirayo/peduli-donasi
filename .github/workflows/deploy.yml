@@ -16,7 +16,7 @@ concurrency:
 env:
   PROJECT_SLUG: peduli-donasi
   DEPLOY_TARGET: /var/www/apps/peduli-donasi
-  VERIFY_URL: http://202.10.47.56:8083/
+  VERIFY_URL: http://202.10.47.56:8084/
 
 jobs:
   deploy:
