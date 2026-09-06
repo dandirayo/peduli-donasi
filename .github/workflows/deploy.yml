@@ -1,0 +1,143 @@
+name: Deploy Peduli Donasi to DandiVPS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dandivps-peduli-donasi-production
+  cancel-in-progress: false
+
+env:
+  PROJECT_SLUG: peduli-donasi
+  DEPLOY_TARGET: /var/www/apps/peduli-donasi
+  VERIFY_URL: http://202.10.47.56:8082/
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.1"
+          extensions: ctype, curl, dom, fileinfo, filter, mbstring, mysql, openssl, pdo, pdo_mysql, tokenizer, xml
+          coverage: none
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install PHP dependencies
+        run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run production
+
+      - name: Prepare deploy payload
+        run: |
+          set -euo pipefail
+          mkdir -p deploy-payload
+          rsync --archive --delete ./ deploy-payload/ \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='deploy-payload/' \
+            --exclude='node_modules/' \
+            --exclude='.env' \
+            --exclude='.env.backup' \
+            --exclude='storage/*.key' \
+            --exclude='storage/app/public/' \
+            --exclude='storage/framework/cache/data/' \
+            --exclude='storage/framework/sessions/' \
+            --exclude='storage/framework/testing/' \
+            --exclude='storage/framework/views/' \
+            --exclude='storage/logs/'
+
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/dandivps_deploy
+          printf '%s\n' '202.10.47.56 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILZYLxCuBpW418DtQOIHrl/LVLo+3Q/eVLYExBn/2WFt' > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/dandivps_deploy ~/.ssh/known_hosts
+
+      - name: Upload release to staging directory
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/dandivps_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
+            "install -d -m 755 \"\$HOME/deploy-staging/$PROJECT_SLUG\" \"\$HOME/backups/$PROJECT_SLUG\""
+          rsync --archive --delete \
+            -e "ssh -i ~/.ssh/dandivps_deploy -p $VPS_PORT" \
+            deploy-payload/ \
+            "$VPS_USER@$VPS_HOST:deploy-staging/$PROJECT_SLUG/"
+
+      - name: Publish release
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          set -euo pipefail
+          ssh -i ~/.ssh/dandivps_deploy -p "$VPS_PORT" "$VPS_USER@$VPS_HOST" \
+            "PROJECT_SLUG='$PROJECT_SLUG' DEPLOY_TARGET='$DEPLOY_TARGET' bash -se" <<'REMOTE'
+          set -euo pipefail
+          readonly target="$DEPLOY_TARGET"
+          readonly staging="$HOME/deploy-staging/$PROJECT_SLUG"
+          readonly backup_dir="$HOME/backups/$PROJECT_SLUG"
+          readonly backup="$backup_dir/previous.tar.gz"
+
+          test -d "$target"
+          test -w "$target"
+          test -f "$target/.env"
+          test -f "$staging/artisan"
+          test -f "$staging/public/index.php"
+          command -v php >/dev/null
+          command -v rsync >/dev/null
+
+          install -d -m 755 "$backup_dir"
+          tar --exclude='./storage/logs/*' -C "$target" -czf "$backup" .
+          rsync --archive --delete "$staging/" "$target/" \
+            --exclude='.env' \
+            --exclude='storage/app/public/' \
+            --exclude='storage/framework/cache/data/' \
+            --exclude='storage/framework/sessions/' \
+            --exclude='storage/framework/testing/' \
+            --exclude='storage/framework/views/' \
+            --exclude='storage/logs/'
+
+          cd "$target"
+          install -d -m 775 storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+          php artisan storage:link || true
+          php artisan migrate --force
+          php artisan optimize:clear
+          php artisan config:cache
+          php artisan route:cache
+          php artisan view:cache
+          REMOTE
+
+      - name: Verify website response
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 2 "$VERIFY_URL" > /dev/null

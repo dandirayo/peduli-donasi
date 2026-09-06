@@ -37,6 +37,10 @@ Project ini dikembangkan sebagai aplikasi portfolio dengan fokus pada pengalaman
 
 Project ini sedang disiapkan untuk kebutuhan portfolio dan deployment awal. Beberapa fitur dapat berjalan dalam mode lokal/demo, sedangkan penggunaan production membutuhkan konfigurasi server dan data yang sesuai.
 
+## Deployment
+
+Auto-deploy production disiapkan melalui GitHub Actions saat ada push ke branch `main`. Catatan teknis untuk maintainer tersedia di `deploy/dandivps-peduli-donasi.md`.
+
 ## Catatan
 
 Dokumentasi teknis, konfigurasi server, kredensial demo, dan panduan deployment detail tidak ditampilkan di README public ini. Informasi tersebut disimpan terpisah untuk maintainer project.
