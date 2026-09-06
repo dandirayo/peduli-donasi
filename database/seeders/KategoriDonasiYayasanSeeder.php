@@ -14,30 +14,36 @@ class KategoriDonasiYayasanSeeder extends Seeder
      */
     public function run()
     {
+        $yayasan1 = DB::table('yayasan')->where('name', 'Yayasan Tradisi Gim Rakyat')->value('id');
+        $yayasan2 = DB::table('yayasan')->where('name', 'Yayasan Rahmatan Lil-Alamin')->value('id');
+        $makanan = DB::table('kategori_donasi')->where('name', 'Makanan')->value('id');
+        $pakaian = DB::table('kategori_donasi')->where('name', 'Pakaian')->value('id');
+        $alatTulis = DB::table('kategori_donasi')->where('name', 'Alat Tulis')->value('id');
+
         DB::table('kategori_donasi_yayasan')->insert([
            [
-               'yayasan_id' => 1,
-               'kategori_donasi_id' => 1
-           ],
-            [
-                'yayasan_id' => 1,
-                'kategori_donasi_id' => 2
+               'yayasan_id' => $yayasan1,
+               'kategori_donasi_id' => $makanan
             ],
             [
-                'yayasan_id' => 1,
-                'kategori_donasi_id' => 3
+                'yayasan_id' => $yayasan1,
+                'kategori_donasi_id' => $pakaian
             ],
             [
-                'yayasan_id' => 2,
-                'kategori_donasi_id' => 3
+                'yayasan_id' => $yayasan1,
+                'kategori_donasi_id' => $alatTulis
             ],
             [
-                'yayasan_id' => 2,
-                'kategori_donasi_id' => 1
+                'yayasan_id' => $yayasan2,
+                'kategori_donasi_id' => $alatTulis
             ],
             [
-                'yayasan_id' => 2,
-                'kategori_donasi_id' => 2
+                'yayasan_id' => $yayasan2,
+                'kategori_donasi_id' => $makanan
+            ],
+            [
+                'yayasan_id' => $yayasan2,
+                'kategori_donasi_id' => $pakaian
             ],
         ]);
     }
