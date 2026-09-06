@@ -64,7 +64,6 @@ jobs:
             --exclude='.env' \
             --exclude='.env.backup' \
             --exclude='storage/*.key' \
-            --exclude='storage/app/public/' \
             --exclude='storage/framework/cache/data/' \
             --exclude='storage/framework/sessions/' \
             --exclude='storage/framework/testing/' \
@@ -123,7 +122,6 @@ jobs:
           rsync --archive --delete "$staging/" "$target/" \
             --no-owner --no-group \
             --exclude='.env' \
-            --exclude='storage/app/public/' \
             --exclude='storage/framework/cache/data/' \
             --exclude='storage/framework/sessions/' \
             --exclude='storage/framework/testing/' \
