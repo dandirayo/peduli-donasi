@@ -16,7 +16,7 @@ concurrency:
 env:
   PROJECT_SLUG: peduli-donasi
   DEPLOY_TARGET: /var/www/apps/peduli-donasi
-  VERIFY_URL: http://202.10.47.56:8082/
+  VERIFY_URL: http://202.10.47.56:8083/
 
 jobs:
   deploy:
@@ -131,6 +131,9 @@ jobs:
 
           cd "$target"
           install -d -m 775 storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+          if ! grep -q '^APP_KEY=base64:' .env; then
+            php artisan key:generate --force
+          fi
           php artisan storage:link || true
           php artisan migrate --force
           php artisan optimize:clear
