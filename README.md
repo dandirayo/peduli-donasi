@@ -39,7 +39,7 @@ Project ini sedang disiapkan untuk kebutuhan portfolio dan deployment awal. Bebe
 
 ## Deployment
 
-Auto-deploy production disiapkan melalui GitHub Actions saat ada push ke branch `main`. Catatan teknis untuk maintainer tersedia di `deploy/dandivps-peduli-donasi.md`.
+Auto-deploy production disiapkan melalui GitHub Actions saat ada push ke branch `main`. Catatan teknis untuk maintainer tersedia di `Knowledge Core/dandivps-peduli-donasi.md`.
 
 ## Catatan
 
