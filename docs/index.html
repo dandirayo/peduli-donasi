@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Peduli Donasi — Platform Donasi Barang untuk Dampak Nyata</title>
+  <meta name="description" content="Peduli Donasi adalah platform donasi barang berbasis Laravel yang mempertemukan donatur dengan yayasan tepercaya secara rapi dan transparan.">
+  <meta name="theme-color" content="#168C5B">
+  <link rel="icon" href="assets/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="showcase-banner">
+    <div class="container showcase-banner__inner">
+      <span><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Mode <strong>Static Showcase (GitHub Pages)</strong> — Aplikasi penuh berjalan dengan Laravel + MySQL (Docker / VPS).</span>
+      <a href="https://github.com/dandirayo/peduli-donasi" target="_blank" rel="noopener noreferrer">Lihat Repository GitHub →</a>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <nav id="site-navbar" class="navbar" aria-label="Navigasi utama">
+        <a class="brand" href="#beranda">
+          <img src="assets/LogoGreen.png" alt="Logo Peduli Donasi" onerror="this.style.display='none'">
+          <span>Peduli Donasi</span>
+        </a>
+
+        <button id="nav-toggle" class="nav-toggle" type="button" aria-label="Buka menu navigasi">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <ul class="nav-links">
+          <li><a href="#cara-kerja">Cara Kerja</a></li>
+          <li><a href="#yayasan">Yayasan</a></li>
+          <li><a href="#kategori">Kategori</a></li>
+          <li><a href="#peran">Peran &amp; Fitur</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-primary" data-open-sim>
+            <i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i> Simulasi Donasi
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="beranda">
+    <section class="pd-hero">
+      <div class="container">
+        <div class="pd-hero__content">
+          <span class="pd-eyebrow"><i class="fa-solid fa-sparkles" aria-hidden="true"></i> Donasi barang, dampak nyata</span>
+          <h1>Salurkan barang layak pakai ke yayasan tepercaya.</h1>
+          <p>
+            Peduli Donasi membantu donatur menemukan yayasan yang membutuhkan pakaian, buku, perlengkapan sekolah, dan makanan secara aman, terarah, dan dapat dipantau hingga diterima.
+          </p>
+          <div class="pd-hero__actions">
+            <a href="#yayasan" class="btn btn-light">Jelajahi Yayasan</a>
+            <button type="button" class="btn btn-ghost-light" data-open-sim>Coba Simulasi Donasi</button>
+            <a href="#cara-kerja" class="btn btn-ghost-light">Lihat Cara Kerja</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pd-impact-strip" aria-label="Ringkasan platform">
+      <div class="container">
+        <div class="impact-grid">
+          <div class="pd-stat">
+            <strong>12+</strong>
+            <span>Yayasan mitra terdaftar</span>
+          </div>
+          <div class="pd-stat">
+            <strong>4</strong>
+            <span>Kategori barang utama</span>
+          </div>
+          <div class="pd-stat">
+            <strong>3 Peran</strong>
+            <span>Donatur, Yayasan, Admin</span>
+          </div>
+          <div class="pd-stat">
+            <strong>Laravel 8</strong>
+            <span>Siap Docker &amp; VPS Self-Hosted</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cara-kerja" class="pd-section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="pd-eyebrow">Cara kerja</span>
+          <h2>Donasi barang selesai dalam beberapa langkah.</h2>
+          <p>Alur dirancang sederhana agar donatur dan yayasan dapat berkoordinasi dengan rapi dari pengajuan hingga serah terima.</p>
+        </div>
+        <div class="grid-3">
+          <article class="pd-card step-card">
+            <span class="step-card__num">1</span>
+            <h3>Pilih yayasan</h3>
+            <p>Cari yayasan berdasarkan kota, profil lembaga, tujuan donasi, dan kategori barang yang dibutuhkan.</p>
+          </article>
+          <article class="pd-card step-card">
+            <span class="step-card__num">2</span>
+            <h3>Isi detail barang</h3>
+            <p>Lengkapi kategori, kondisi barang layak pakai, jumlah unit, foto, serta informasi pengiriman.</p>
+          </article>
+          <article class="pd-card step-card">
+            <span class="step-card__num">3</span>
+            <h3>Pantau status</h3>
+            <p>Nomor resi, notifikasi aktivitas, dan timeline membantu donatur memantau proses sampai barang diterima.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="yayasan" class="pd-section pd-section--soft">
+      <div class="container">
+        <div class="section-heading section-heading--row">
+          <div>
+            <span class="pd-eyebrow">Yayasan mitra</span>
+            <h2>Yayasan yang siap menerima bantuan.</h2>
+            <p>Filter berdasarkan kategori kebutuhan atau cari nama dan lokasi yayasan.</p>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-pills" role="group" aria-label="Filter kategori yayasan">
+            <button type="button" class="pill-btn active" data-category="Semua">Semua</button>
+            <button type="button" class="pill-btn" data-category="Makanan">Makanan</button>
+            <button type="button" class="pill-btn" data-category="Pakaian">Pakaian</button>
+            <button type="button" class="pill-btn" data-category="Alat Tulis">Alat Tulis</button>
+            <button type="button" class="pill-btn" data-category="Buku &amp; Edukasi">Buku &amp; Edukasi</button>
+          </div>
+          <input
+            id="foundation-search"
+            class="search-input"
+            type="search"
+            placeholder="Cari yayasan atau kota..."
+            aria-label="Cari yayasan atau kota"
+          >
+        </div>
+
+        <div id="foundation-grid" class="grid-3" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="kategori" class="pd-section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="pd-eyebrow">Kategori barang</span>
+          <h2>Pilih barang yang paling dibutuhkan penerima manfaat.</h2>
+        </div>
+        <div class="grid-4">
+          <article class="pd-card category-card">
+            <div class="category-card__icon"><i class="fa-solid fa-bowl-food" aria-hidden="true"></i></div>
+            <h3>Makanan</h3>
+            <p>Sembako, makanan kemasan layak konsumsi, dan dukungan gizi harian.</p>
+          </article>
+          <article class="pd-card category-card">
+            <div class="category-card__icon"><i class="fa-solid fa-shirt" aria-hidden="true"></i></div>
+            <h3>Pakaian</h3>
+            <p>Pakaian layak pakai, seragam sekolah, jaket, dan perlengkapan harian.</p>
+          </article>
+          <article class="pd-card category-card">
+            <div class="category-card__icon"><i class="fa-solid fa-pencil" aria-hidden="true"></i></div>
+            <h3>Alat Tulis</h3>
+            <p>Tas sekolah, buku tulis, pensil, dan perlengkapan belajar siswa.</p>
+          </article>
+          <article class="pd-card category-card">
+            <div class="category-card__icon"><i class="fa-solid fa-book-open" aria-hidden="true"></i></div>
+            <h3>Buku &amp; Edukasi</h3>
+            <p>Buku bacaan anak, modul belajar, dan media edukasi yayasan.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="peran" class="pd-section pd-section--soft">
+      <div class="container">
+        <div class="section-heading">
+          <span class="pd-eyebrow">Peran &amp; modul aplikasi</span>
+          <h2>Dirancang lengkap untuk Donatur, Yayasan, dan Admin.</h2>
+        </div>
+        <div class="grid-3">
+          <article class="pd-card role-card">
+            <h3><i class="fa-solid fa-user" style="color:#168C5B;"></i> Donatur</h3>
+            <ul>
+              <li>Menjelajahi daftar &amp; profil detail yayasan.</li>
+              <li>Mengajukan donasi barang beserta detail &amp; resi.</li>
+              <li>Memantau riwayat status dan notifikasi donasi.</li>
+              <li>Berinteraksi melalui forum diskusi &amp; artikel.</li>
+            </ul>
+          </article>
+          <article class="pd-card role-card">
+            <h3><i class="fa-solid fa-building-ngo" style="color:#168C5B;"></i> Yayasan</h3>
+            <ul>
+              <li>Mengelola profil lembaga, program, dan aktivitas.</li>
+              <li>Menentukan kategori barang yang dibutuhkan.</li>
+              <li>Memverifikasi dan memperbarui status donasi masuk.</li>
+              <li>Menjawab pertanyaan donatur di forum.</li>
+            </ul>
+          </article>
+          <article class="pd-card role-card">
+            <h3><i class="fa-solid fa-shield-halved" style="color:#168C5B;"></i> Admin</h3>
+            <ul>
+              <li>Approval pendaftaran akun yayasan baru.</li>
+              <li>Mengelola artikel, FAQ, dan kategori donasi.</li>
+              <li>Monitoring daftar seluruh donasi masuk.</li>
+              <li>Pengaturan tampilan dan konten website.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="story-band">
+      <div class="container story-band__inner">
+        <div>
+          <span class="pd-eyebrow" style="background:rgba(255,255,255,0.16);color:#E2F8EE;">Self-Hosted Laravel App</span>
+          <h2>Satu barang yang tersimpan di rumah bisa menjadi awal yang berarti bagi orang lain.</h2>
+          <p>
+            Halaman ini adalah static showcase untuk GitHub Pages. Untuk menjalankan seluruh fitur backend (autentikasi, database MySQL, upload bukti donasi, forum, dan dashboard admin), jalankan langsung via Docker Compose atau VPS.
+          </p>
+          <a href="https://github.com/dandirayo/peduli-donasi" target="_blank" rel="noopener noreferrer" class="btn btn-light">
+            <i class="fa-brands fa-github" aria-hidden="true"></i> Buka Source Code di GitHub
+          </a>
+        </div>
+        <div class="tech-box">
+          <h3>Jalankan Aplikasi Penuh (Docker)</h3>
+          <code>docker compose -f docker-compose.wsl.yml up -d</code>
+          <div class="tech-badges">
+            <span>Laravel 8</span>
+            <span>PHP 8.1 FPM</span>
+            <span>MySQL</span>
+            <span>Nginx</span>
+            <span>Docker</span>
+            <span>Bootstrap &amp; Mix</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="pd-section">
+      <div class="container">
+        <div class="section-heading">
+          <span class="pd-eyebrow">FAQ</span>
+          <h2>Pertanyaan yang sering diajukan.</h2>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Jenis barang apa saja yang bisa didonasikan?</summary>
+            <p>Barang layak pakai seperti pakaian, perlengkapan sekolah, alat tulis, buku bacaan, sembako/makanan kemasan, dan kebutuhan sehari-hari sesuai kebutuhan masing-masing yayasan.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Bagaimana alur donasi barang di Peduli Donasi?</summary>
+            <p>Donatur memilih yayasan tujuan, mengisi detail barang dan pengiriman, lalu yayasan memverifikasi pengajuan hingga barang diterima dan statusnya diperbarui di riwayat donasi.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Apa fungsi fitur Forum, Artikel, dan Notifikasi?</summary>
+            <p>Forum memudahkan diskusi tanya-jawab antara donatur dan yayasan, Artikel menyajikan kabar kebaikan serta edukasi, dan Notifikasi memberi pembaruan status donasi secara langsung.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Kenapa halaman GitHub Pages ini hanya berupa static showcase?</summary>
+            <p>GitHub Pages hanya melayani file statis (HTML/CSS/JS) dan tidak menjalankan PHP maupun database MySQL. Versi penuh Peduli Donasi menggunakan Laravel dan di-deploy di server VPS/Docker.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Peduli Donasi</strong>
+        <p>Platform donasi barang yang mempertemukan donatur dengan yayasan tepercaya.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#beranda">Beranda</a>
+        <a href="#yayasan">Yayasan</a>
+        <a href="#peran">Fitur</a>
+        <a href="https://github.com/dandirayo/peduli-donasi" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Donation Simulation Modal -->
+  <div id="donation-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <span class="pd-eyebrow" style="margin-bottom:6px;">Preview Interaktif</span>
+          <h3 id="modal-title">Simulasi Pengajuan Donasi</h3>
+        </div>
+        <button id="modal-close" class="modal-close" type="button" aria-label="Tutup modal">&times;</button>
+      </div>
+      <form id="donation-sim-form">
+        <div class="form-group">
+          <label for="sim-foundation">Pilih Yayasan Tujuan</label>
+          <select id="sim-foundation" required></select>
+        </div>
+        <div class="form-group">
+          <label for="sim-category">Kategori Barang</label>
+          <select id="sim-category" required>
+            <option value="Pakaian">Pakaian</option>
+            <option value="Alat Tulis">Alat Tulis</option>
+            <option value="Makanan">Makanan</option>
+            <option value="Buku & Edukasi">Buku &amp; Edukasi</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="sim-item">Nama / Deskripsi Barang</label>
+          <input id="sim-item" type="text" placeholder="Contoh: Paket seragam sekolah & buku tulis" required>
+        </div>
+        <div class="form-group">
+          <label for="sim-qty">Jumlah (unit / paket)</label>
+          <input id="sim-qty" type="number" min="1" value="5" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Buat Simulasi Pengajuan</button>
+      </form>
+      <div id="sim-result" class="sim-result" hidden></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
